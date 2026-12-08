@@ -19,6 +19,11 @@
 
     Writes <OutDir>/export.html for `plain`, and export-<variant>.html for the
     others. settings.toml is put back, byte for byte, when the script ends.
+
+    The theme is installed from this repo first, and removed again afterwards.
+    Typora exports whatever is in its Themes folder, so without this step the
+    export silently carries the *previously installed* theme — the images then
+    show a theme that no longer matches the source, with nothing to indicate it.
 #>
 
 param(
@@ -28,19 +33,32 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$repo     = Split-Path $PSScriptRoot -Parent
-$demo     = Join-Path $repo 'docs\demo.md'
-$typora   = 'D:\Program Files\TyporaV2\typora.cmd'
-$themeId  = 'user.local/primary'
-$settings = Join-Path $env:USERPROFILE '.config\Typora\settings.toml'
+$repo      = Split-Path $PSScriptRoot -Parent
+$demo      = Join-Path $repo 'docs\demo.md'
+$srcDir    = Join-Path $repo 'primary'
+$typora    = 'D:\Program Files\TyporaV2\typora.cmd'
+$themeName = 'primary'
+$themeId   = 'user.local/primary'
+$themesDir = Join-Path $env:USERPROFILE '.config\Typora\Themes'
+$installed = Join-Path $themesDir $themeName
+$settings  = Join-Path $env:USERPROFILE '.config\Typora\settings.toml'
 
 if (-not (Test-Path $typora)) { throw "Typora 2 not found at $typora" }
 if (-not (Test-Path $settings)) { throw "no settings.toml at $settings" }
+if (-not (Test-Path (Join-Path $srcDir 'theme.toml'))) { throw "no theme at $srcDir" }
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 # Keep the bytes so the file can be restored exactly, line endings and all.
 $original = [System.IO.File]::ReadAllBytes($settings)
+
+# Whether a theme was already installed decides what has to be put back.
+$hadTheme = Test-Path $installed
+if ($hadTheme) {
+  $previous = Join-Path $env:LOCALAPPDATA 'Temp\primary-v2-previous-theme'
+  if (Test-Path $previous) { Remove-Item $previous -Recurse -Force }
+  Copy-Item $installed $previous -Recurse -Force
+}
 
 function Set-Appearance {
   param([string]$Variant)
@@ -62,6 +80,11 @@ function Set-Appearance {
 }
 
 try {
+  # Install from the repo, so the export carries the theme this repo describes.
+  if (Test-Path $installed) { Remove-Item $installed -Recurse -Force }
+  Copy-Item $srcDir $installed -Recurse -Force
+  Write-Host "installed $srcDir -> $installed"
+
   foreach ($variant in $Variants) {
     Get-Process Typora, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 800
@@ -81,7 +104,17 @@ try {
 finally {
   Get-Process Typora, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   [System.IO.File]::WriteAllBytes($settings, $original)
-  Write-Host 'restored  settings.toml'
+
+  # Put the Themes folder back the way it was found.
+  if (Test-Path $installed) { Remove-Item $installed -Recurse -Force }
+  if ($hadTheme) {
+    Copy-Item $previous $installed -Recurse -Force
+    Remove-Item $previous -Recurse -Force
+    Write-Host 'restored  settings.toml and the previously installed theme'
+  }
+  else {
+    Write-Host 'restored  settings.toml (no theme was installed before)'
+  }
 }
 
 Write-Host "out dir   $OutDir"

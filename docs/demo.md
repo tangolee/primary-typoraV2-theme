@@ -80,33 +80,34 @@ tinted header, cream body, one soft pixel of shadow.
 > Advises about risks or negative outcomes of certain actions.
 
 For the full Obsidian set — including custom titles — drop in a raw HTML block.
-Typora strips `class` / `data-*` while rendering, so these four are styled **on
-export only**; inside the editor use the `> [!NOTE]` syntax above.
+Name the type **twice**, as a class and as `data-callout`: the editor keeps
+`data-callout` but the exporter strips every `data-*` attribute, so the class is
+what carries the colour into exported HTML and PDF.
 
-<div class="callout" data-callout="info">
+<div class="callout callout-info" data-callout="info">
   <div class="callout-title">Info</div>
   <div class="callout-content"><p>Blue-green tinted, straight from Primary's own palette.</p></div>
 </div>
 
-<div class="callout" data-callout="question">
+<div class="callout callout-question" data-callout="question">
   <div class="callout-title">Question · 这是自定义标题</div>
   <div class="callout-content"><p>Anything Obsidian can do with <code>&gt; [!question]</code> works here.</p></div>
 </div>
 
-<div class="callout" data-callout="danger">
+<div class="callout callout-danger" data-callout="danger">
   <div class="callout-title">Danger</div>
   <div class="callout-content"><p>Reds and corals for the things you should not do.</p></div>
 </div>
 
-<div class="callout" data-callout="example">
+<div class="callout callout-example" data-callout="example">
   <div class="callout-title">Example</div>
   <div class="callout-content"><p>A dusty rose example block.</p></div>
 </div>
 
 ## Tags
 
-Typora strips `class` from user HTML while rendering, so the pills hang off a
-Markdown link instead — point a link at `#tag` and it becomes a Primary pill:
+The pills hang off a Markdown link — point a link at `#tag` and it becomes a
+Primary pill:
 
 [#primary-features](#tag) [#tags](#tag) [#obsidian](#tag)
 

@@ -242,11 +242,27 @@
 .ty-document .md-alert-warning { --alert-hue: var(--theme-alert-warning); }
 .ty-document .md-alert-caution { --alert-hue: var(--theme-alert-caution); }
 
-/* Title row — it is the card's heading, so it takes heading ink. */
-.ty-document .md-alert > .md-p:first-child {
+/* Title row — it is the card's heading, so it takes heading ink.
+
+   In Typora 2 the title is `div.md-alert-title`, a sibling of the body
+   paragraphs, not the first `.md-p`: `.md-alert > .md-p:first-child` matches
+   nothing in this build, so the hairline under the title and the calmer body
+   tint below it never applied. `.md-alert-title` is the real hook, and
+   `.md-alert-title ~ *` is the body.
+
+   Both rows bleed past the card's own padding. The host sheet gives
+   `.md-alert` `padding: 13px 20px 15px`, so a tint painted on a child only
+   covers the content box and leaves a 20px frame of the card's own colour on
+   each side — which reads as a misaligned box rather than as a card with a
+   tinted body. The negative margins cancel the padding exactly; the padding
+   itself stays, so the *text* does not move. */
+.ty-document .md-alert > .md-alert-title {
   font-weight: 650;
   color: var(--theme-heading);
+  background-color: color-mix(in srgb, var(--alert-hue) var(--theme-callout-tint), var(--theme-bg));
   box-shadow: var(--theme-callout-title-shadow);
+  margin: -13px -20px 0;
+  padding: 13px 20px 0;
 }
 
 .ty-document .md-alert .md-alert-text {
@@ -262,12 +278,49 @@
 }
 
 /* Body — everything under the title sits on the calmer tint. */
-.ty-document .md-alert > .md-p:first-child ~ * {
+.ty-document .md-alert > .md-alert-title ~ * {
   background-color: var(--theme-callout-body);
+  margin-inline: -20px;
+  padding-inline: 20px;
+}
+
+/* The last row keeps the card's bottom padding as its own, so the tint runs to
+   the rounded corner instead of stopping short of it. */
+.ty-document .md-alert > .md-alert-title ~ *:last-child {
+  margin-bottom: -15px;
+  padding-bottom: 15px;
+}
+
+/* Exported title text.
+
+   Typora's own stylesheet writes the title as
+   `.md-alert-text-container::after { content: attr(data-text) }`, and the
+   editor's DOM carries `data-text="note"` on that span. The exporter does not:
+   its clean-up pass removes *every* attribute whose name starts with `data-`,
+   so in exported HTML and PDF the title renders as an empty string and the
+   card shows a lone icon. `aria-label` on the title element is not stripped,
+   so it is used as the fallback.
+
+   The `:has()` guard is what keeps this from printing the title twice in the
+   editor, where `data-text` is present and the host rule already renders it. */
+.ty-document .md-alert-title:not(:has(.md-alert-text-container[data-text]))::after {
+  content: attr(aria-label);
+  margin-inline-start: 0.45em;
 }
 
 /* Obsidian-style callouts written as raw HTML keep working:
-     <div class="callout" data-callout="info" data-callout-title="…">…</div> */
+     <div class="callout callout-info" data-callout="info">…</div>
+
+   Both hooks are listed on every rule below, and that is deliberate. The
+   editor keeps `data-callout` — its sanitiser only drops six `data-*` names
+   (`data-cid`, `data-key`, `data-f`, `data-size`, `data-editor-chrome`,
+   `mdtype`) — so `data-callout` alone styles the card live. The exporter is
+   blunter: its clean-up pass removes *every* attribute starting with `data-`,
+   so an exported HTML/PDF file loses the hue and every card falls back to the
+   grey-green default. `class` survives both passes, so writing the type as a
+   class as well is what makes the colour reach the export.
+
+   The two hooks never disagree: they are the same table, written twice. */
 .ty-document .callout {
   --callout-color: rgb(182 196 182);
   margin: 1.25rem 0;
@@ -299,33 +352,33 @@
   padding: 0.7rem 1.15rem 0.95rem;
 }
 
-.ty-document .callout[data-callout="note"] { --callout-color: rgb(200 175 155); }
-.ty-document .callout[data-callout="abstract"],
-.ty-document .callout[data-callout="summary"],
-.ty-document .callout[data-callout="tldr"] { --callout-color: rgb(34 152 225); }
-.ty-document .callout[data-callout="info"] { --callout-color: rgb(71 162 187); }
-.ty-document .callout[data-callout="todo"] { --callout-color: rgb(58 173 252); }
-.ty-document .callout[data-callout="tip"],
-.ty-document .callout[data-callout="hint"] { --callout-color: rgb(70 206 185); }
-.ty-document .callout[data-callout="important"] { --callout-color: rgb(246 113 118); }
-.ty-document .callout[data-callout="success"],
-.ty-document .callout[data-callout="check"],
-.ty-document .callout[data-callout="done"] { --callout-color: rgb(87 200 83); }
-.ty-document .callout[data-callout="question"],
-.ty-document .callout[data-callout="help"],
-.ty-document .callout[data-callout="faq"] { --callout-color: rgb(130 190 235); }
-.ty-document .callout[data-callout="warning"],
-.ty-document .callout[data-callout="caution"],
-.ty-document .callout[data-callout="attention"] { --callout-color: rgb(255 161 32); }
-.ty-document .callout[data-callout="failure"],
-.ty-document .callout[data-callout="fail"],
-.ty-document .callout[data-callout="missing"] { --callout-color: rgb(226 72 86); }
-.ty-document .callout[data-callout="danger"],
-.ty-document .callout[data-callout="error"] { --callout-color: rgb(226 72 86); }
-.ty-document .callout[data-callout="bug"] { --callout-color: rgb(153 93 133); }
-.ty-document .callout[data-callout="example"] { --callout-color: rgb(216 141 130); }
-.ty-document .callout[data-callout="quote"],
-.ty-document .callout[data-callout="cite"] { --callout-color: rgb(173 214 171); }
+.ty-document .callout[data-callout="note"], .ty-document .callout-note { --callout-color: rgb(200 175 155); }
+.ty-document .callout[data-callout="abstract"], .ty-document .callout-abstract,
+.ty-document .callout[data-callout="summary"], .ty-document .callout-summary,
+.ty-document .callout[data-callout="tldr"], .ty-document .callout-tldr { --callout-color: rgb(34 152 225); }
+.ty-document .callout[data-callout="info"], .ty-document .callout-info { --callout-color: rgb(71 162 187); }
+.ty-document .callout[data-callout="todo"], .ty-document .callout-todo { --callout-color: rgb(58 173 252); }
+.ty-document .callout[data-callout="tip"], .ty-document .callout-tip,
+.ty-document .callout[data-callout="hint"], .ty-document .callout-hint { --callout-color: rgb(70 206 185); }
+.ty-document .callout[data-callout="important"], .ty-document .callout-important { --callout-color: rgb(246 113 118); }
+.ty-document .callout[data-callout="success"], .ty-document .callout-success,
+.ty-document .callout[data-callout="check"], .ty-document .callout-check,
+.ty-document .callout[data-callout="done"], .ty-document .callout-done { --callout-color: rgb(87 200 83); }
+.ty-document .callout[data-callout="question"], .ty-document .callout-question,
+.ty-document .callout[data-callout="help"], .ty-document .callout-help,
+.ty-document .callout[data-callout="faq"], .ty-document .callout-faq { --callout-color: rgb(130 190 235); }
+.ty-document .callout[data-callout="warning"], .ty-document .callout-warning,
+.ty-document .callout[data-callout="caution"], .ty-document .callout-caution,
+.ty-document .callout[data-callout="attention"], .ty-document .callout-attention { --callout-color: rgb(255 161 32); }
+.ty-document .callout[data-callout="failure"], .ty-document .callout-failure,
+.ty-document .callout[data-callout="fail"], .ty-document .callout-fail,
+.ty-document .callout[data-callout="missing"], .ty-document .callout-missing { --callout-color: rgb(226 72 86); }
+.ty-document .callout[data-callout="danger"], .ty-document .callout-danger,
+.ty-document .callout[data-callout="error"], .ty-document .callout-error { --callout-color: rgb(226 72 86); }
+.ty-document .callout[data-callout="bug"], .ty-document .callout-bug { --callout-color: rgb(153 93 133); }
+.ty-document .callout[data-callout="example"], .ty-document .callout-example { --callout-color: rgb(216 141 130); }
+.ty-document .callout[data-callout="quote"], .ty-document .callout-quote,
+.ty-document .callout[data-callout="cite"], .ty-document .callout-cite { --callout-color: rgb(173 214 171); }
 
 /* ===========================================================================
    05 · LISTS
