@@ -118,7 +118,7 @@ Swap the target for one of the three tints:
 
 中文字形来自 **HarmonyOS Sans SC**，而拉丁字母、数字与标点仍由 **Inter** 渲染——
 Inter 覆盖不到的字符会自动回退到中文黑体字面，两者基线一致，混排不会跳字。
-这四个字体都已随主题打包成 woff2 放在 `primary-fonts/`，
+这四个字体都已随主题打包成 woff2 放在 `primary/fonts/`，由 `theme.toml` 的 `[[fonts]]` 声明，
 **换一台没有安装这些字体的电脑打开，排版也不会变**。
 
 正文里的**加粗中文**、*倾斜中文*、`行内中文代码`都跟随同一套配色：
@@ -149,8 +149,8 @@ function generateRandomNumber() {
 ```
 
 ```css
-.callout {
-  background: color-mix(in srgb, rgb(var(--callout-rgb)) 32.5%, var(--p-bg));
+.ty-document .callout {
+  background-color: color-mix(in srgb, var(--callout-color) var(--theme-callout-tint), var(--theme-bg));
   border-radius: 8px;
 }
 ```
@@ -184,17 +184,15 @@ $$
 
 ## Reading width
 
-The writing column is a token now — `--p-measure` in the `01 · ROOT VARIABLES`
-block — and it steps up with the viewport instead of stopping at one breakpoint:
+The writing column is one key in `theme.toml` — `content-width` under `[vars]`,
+set to `49rem`, about 784px of live text. It is the width the format itself
+carries, so the editor, HTML/PDF export and Word export all lay the document out
+at the same measure instead of each guessing its own.
 
-| Viewport         | `#write`       | Live text |
-| ---------------- | -------------- | --------- |
-| Under 1400px     | 54rem · 864px  | 784px     |
-| 1400–1799px      | 64rem · 1024px | 944px     |
-| 1800px and up    | 75rem · 1200px | 1120px    |
-
-One variable and two breakpoints per build, so widening the page is a one-line
-edit; the old build capped the text at 624px on every screen wider than a laptop.
+Typora 1 needed the column to be spelled out in CSS — `#write { max-width }`
+plus a breakpoint table, because the old build capped the text at 624px on every
+screen wider than a laptop. Here widening the page is a one-line edit to that
+key, and nothing else in the theme has to move with it.
 
 ## Horizontal rule
 

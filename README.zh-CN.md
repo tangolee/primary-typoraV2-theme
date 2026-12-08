@@ -9,6 +9,17 @@
 
 ![Primary for Typora 2 · 浅色](docs/screenshot-typora2-light.png)
 
+![Primary for Typora 2 · 深色](docs/screenshot-typora2-dark.png)
+
+## 致谢
+
+这个主题完全建立在 **Cecilia May** 的 Obsidian 主题 **[Primary](https://github.com/primary-theme/obsidian)** 之上——
+每一处配色、行宽、标题字号阶梯、callout 色板、胶囊标签与纸张纹理都来自她的作品，本仓库只是把它们用 Typora 2 的
+主题格式重新表述了一遍。上游 Primary 是 GPL-3.0，本移植沿用。
+
+本仓库所基于的 [primary-typora-theme](https://github.com/tangolee/primary-typora-theme) 做的同一件事，
+面向的是 Typora 1 的纯 CSS 主题。
+
 ---
 
 ## 为什么不是把旧 CSS 改一改
@@ -57,6 +68,10 @@ Primary 的可选点阵／格线纸做成了一个 **变体**：设置 ▸ 视�
 
 格线把 `15%` 换成 `6%`，并换成两条 `linear-gradient(to left / to top, …)`。这两个浓度是量出来的：满页格线的着墨量比点阵重得多。
 
+| 点阵 | 格线 |
+| ---- | ---- |
+| ![点阵纸](docs/screenshot-typora2-paper-dots.png) | ![格线纸](docs/screenshot-typora2-paper-grid.png) |
+
 ## Callout、标签、键帽
 
 - **原生 alert**（`> [!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]`、`[!CAUTION]`）取 `[vars]` 里
@@ -78,6 +93,10 @@ Primary 的可选点阵／格线纸做成了一个 **变体**：设置 ▸ 视�
   [#blue-pill](#tag-3)        石板蓝
   ```
 
+![Callout 卡片与胶囊标签](docs/screenshot-typora2-light-text.png)
+
+![同一节的深色版](docs/screenshot-typora2-dark-text.png)
+
 ## 字体
 
 随主题打包四个字族的 woff2（V2 主题不允许联网加载字体）：**Inter**（拉丁／希腊／西里尔）、**HarmonyOS Sans SC**（中日韩）、
@@ -89,10 +108,29 @@ Primary 的可选点阵／格线纸做成了一个 **变体**：设置 ▸ 视�
 - `primary/theme.toml` 通过 Typora 官方 schema 校验（<https://docs.typora.io/schema/theme-1.json>，副本在 `dev/`）；
   `python dev/validate-theme.py` 还会检查 `css`、`[[fonts]]`、`[syntax]` 引用的文件是否都在主题文件夹里，
   以及 `theme.css` 读取的每个 `var(--theme-*)` 是否都有对应变量。
-- `docs/` 下的截图取自 **Typora 2.0.0-beta4**（Windows，装了本主题）：浅色与深色两套配色、属性卡、目录卡、标题、
-  行内代码、引用、callout 卡片都是 Typora 实际渲染的结果，不是浏览器里仿出来的。
+- `docs/` 下的图是**渲染出来的，不是窗口截图**，出自 Windows 上的 Typora 2.0.0（构建 `2.0.0-beta4+3ea25aa3`）。
+  `dev/export-demo.ps1` 用 Typora 自己的无头导出器导出 `docs/demo.md`，于是页面里带的是**编译后的主题**——
+  Typora 从 `theme.toml` 推出来的每一个 `--theme-*` / `--color-*` 变量，加上真实 DOM 与它的类名；
+  `dev/make-screenshots.py` 再用无头 Chrome 以 2x 渲染并裁切。窗口截图做不了这件事：它会拍进挡在前面的窗口、
+  任务栏，以及文档当时恰好停在的滚动位置。
+
+  ```bash
+  pwsh -File dev/export-demo.ps1 -Variants plain,dots,grid
+  python dev/make-screenshots.py
+  ```
+
+  渲染器会对导出页做两处修正，两处都是 Typora 编辑器本来就在做的事，且都不碰 `primary/`：
+
+  - **给导出的 `<main>` 补上 `ty-document`。** `theme.css` 的每一条规则都以 `.ty-document` 为前缀，而导出的 DOM
+    里没有这个类 —— 所以**在纯 HTML 导出里主题的装饰是失效的**：callout 卡片、胶囊标签、键帽、纸张纹理全部回落成
+    Typora 默认样式。导出页仍然带着全部变量，所以这是缺一个祖先类，不是缺主题。你自己导出 HTML 时值得知道这一点。
+  - **隐藏 `.md-html-block-inner`。** 编辑器的样式表里有 `.md-html-block-inner { display: none }`，导出页没有这条规则，
+    于是每个裸 HTML 块都会在渲染结果下面再打印一份转义后的源码。
 - `dev/try-in-typora.ps1` 会安装主题、用 Typora 打开 `docs/demo.md`、截取窗口，然后把机器恢复原状
-  （还原 `settings.toml`、删掉装进去的文件夹）。
+  （还原 `settings.toml`、删掉装进去的文件夹）。它的截图只用于肉眼查看；`PrintWindow` 失败而退回整屏拷贝时，
+  会把这一点写进文件名。
+- `dev/probe-theme.mjs` 是 DevTools 协议探针，需要 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 被采纳——本构建不采纳，
+  无论用环境变量还是命令行参数都开不出端口，所以它留给支持该参数的构建。
 
 ## 目录结构
 
@@ -103,8 +141,8 @@ primary/                 主题文件夹 —— 装的就是它
   syntax/primary-*.json  代码块用的 TextMate 配色（浅色、深色）
   fonts/                 四个字族
   cover.webp             预览图（500 × 400）
-dev/                     校验、语法主题生成、Typora 试装脚本
-docs/                    演示文档与截图
+dev/                     校验、语法主题生成、导出与渲染脚本、Typora 试装脚本
+docs/                    演示文档与上面用到的渲染图
 ```
 
 ## 授权

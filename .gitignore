@@ -12,6 +12,10 @@ desktop.ini
 *.typora-theme
 *.zip
 
+# Python bytecode from dev/*.py
+__pycache__/
+*.pyc
+
 # screenshots taken while trying the theme out
 docs/verify-*.png
 docs/bisect-*.png

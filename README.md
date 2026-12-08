@@ -9,6 +9,18 @@ which did the same job for Typora 1's plain-CSS themes. Nothing is published: it
 
 ![Primary for Typora 2 — light mode](docs/screenshot-typora2-light.png)
 
+![Primary for Typora 2 — dark mode](docs/screenshot-typora2-dark.png)
+
+## Credits
+
+This theme exists because of **[Primary](https://github.com/primary-theme/obsidian)**, the Obsidian theme by
+**Cecilia May**. Every colour, the reading measure, the heading ramp, the callout palette, the pill tags and the
+paper texture are hers; this repository only re-expresses them in Typora 2's theme format. Primary is GPL-3.0
+upstream and this port keeps it.
+
+The port this one grows out of — [primary-typora-theme](https://github.com/tangolee/primary-typora-theme) — did
+the same job for Typora 1's plain-CSS themes.
+
 ---
 
 ## Why a separate theme folder instead of the old CSS
@@ -63,6 +75,10 @@ If a build of Typora 2 does not list the option, the same texture is two lines i
 For the grid, use `6%` instead of `15%` and two `linear-gradient(to left / to top, …)` layers. The two strengths are
 measured, not guessed: a full grid puts far more ink on the page than a field of dots.
 
+| Dots | Grid |
+| ---- | ---- |
+| ![Dotted paper](docs/screenshot-typora2-paper-dots.png) | ![Lined paper](docs/screenshot-typora2-paper-grid.png) |
+
 ## Callouts, tags, key caps
 
 - **Native alerts** (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) take their hues from
@@ -85,6 +101,10 @@ measured, not guessed: a full grid puts far more ink on the page than a field of
   [#blue-pill](#tag-3)        slate
   ```
 
+![Callout cards and pill tags](docs/screenshot-typora2-light-text.png)
+
+![The same section in dark mode](docs/screenshot-typora2-dark-text.png)
+
 ## Fonts
 
 Four families ship with the theme as woff2, because Typora 2 themes may not load anything from the network:
@@ -99,12 +119,35 @@ Primary's own typography.
   (<https://docs.typora.io/schema/theme-1.json>, copied into `dev/`): `python dev/validate-theme.py` also checks
   that every `css`, `[[fonts]]` and `[syntax]` path exists in the folder and that every `var(--theme-*)` the
   stylesheet reads is a variable the theme defines.
-- The screenshots in `docs/` were taken from **Typora 2.0.0-beta4** on Windows with this folder installed —
-  the light and dark palettes, the front-matter card, the table of contents, headings, code chips, quotes and
-  callout cards as rendered by Typora, not by a browser mock-up.
-- `dev/try-in-typora.ps1` installs the theme, launches Typora on `docs/demo.md`, screenshots the window and puts
-  the machine back (it restores `settings.toml` and removes the folder). `dev/probe-theme.mjs` is a DevTools-protocol
-  probe kept for builds that accept `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`.
+- The images in `docs/` are **rendered, not screenshotted**, from Typora 2.0.0 (build `2.0.0-beta4+3ea25aa3`) on
+  Windows. `dev/export-demo.ps1` exports `docs/demo.md` through Typora's own headless exporter, so the page
+  carries the *compiled* theme — every `--theme-*` / `--color-*` token Typora derived from `theme.toml`, plus the
+  real DOM and its class names — and `dev/make-screenshots.py` renders that page with headless Chrome at 2x and
+  crops it. A window capture cannot do this job: it takes whatever is in front of the window, the taskbar, and
+  whatever scroll position the document happened to be left at.
+
+  ```bash
+  pwsh -File dev/export-demo.ps1 -Variants plain,dots,grid
+  python dev/make-screenshots.py
+  ```
+
+  The renderer applies two corrections to the exported page. Both are things Typora's editor already does, and
+  neither touches `primary/`:
+
+  - **It adds `ty-document` to the exported `<main>`.** `theme.css` scopes every one of its rules to
+    `.ty-document`, and the export's DOM does not carry that class — so in a plain HTML export **the theme's
+    decoration is dead**: callout cards, pill tags, key caps and the paper texture all fall back to Typora's
+    defaults. The exported page still carries every token, so this is a missing ancestor class, not a missing
+    theme. Worth knowing if you export to HTML yourself.
+  - **It hides `.md-html-block-inner`.** The editor's stylesheet has `.md-html-block-inner { display: none }`;
+    the export ships no such rule, so every raw HTML block prints its escaped source underneath the rendered
+    result.
+- `dev/try-in-typora.ps1` installs the theme, launches Typora on `docs/demo.md`, captures the window and puts the
+  machine back (it restores `settings.toml` and removes the folder). Its capture is for eyeballing only, and it
+  says so in the file name when `PrintWindow` fails and it has to fall back to a screen copy.
+- `dev/probe-theme.mjs` is a DevTools-protocol probe. It needs `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` to be
+  honoured, which this build does not do — no port opens, by environment variable or by command-line argument —
+  so the probe is kept for builds that do.
 
 ## Repository layout
 
@@ -115,8 +158,8 @@ primary/                 the theme folder — this is what you install
   syntax/primary-*.json  TextMate colour themes for code blocks (light, dark)
   fonts/                 the four bundled families
   cover.webp             preview thumbnail (500 × 400)
-dev/                     validation, syntax-theme generation, the Typora try-out script
-docs/                    demo document and the screenshots used above
+dev/                     validation, syntax-theme generation, the export and render scripts, the Typora try-out script
+docs/                    demo document and the rendered images used above
 ```
 
 ## Licence

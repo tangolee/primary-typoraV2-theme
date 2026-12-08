@@ -20,6 +20,9 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 
 $themeName = 'primary'
+# The id Typora 2 writes into settings.toml for a theme folder is not the folder
+# name: it is `user.local/<folder>`. Selecting `primary` selects nothing.
+$themeId   = "user.local/$themeName"
 $repo      = Split-Path $PSScriptRoot -Parent
 $srcDir    = Join-Path $repo 'primary'
 $demo      = Join-Path $repo 'docs\demo.md'
@@ -53,11 +56,17 @@ Copy-Item $srcDir (Join-Path $themesDir $themeName) -Recurse -Force
 Write-Host "installed  -> $(Join-Path $themesDir $themeName)"
 
 $original = Get-Content $settings -Raw
-$patched = $original -replace '(?m)^theme = ".*"$', "theme = `"$themeName`"" `
-                     -replace '(?m)^mode = ".*"$', "mode = `"$Mode`"" `
-                     -replace '(?m)^darkTheme = ".*"$', "darkTheme = `"$themeName`""
+$patched = $original -replace '(?m)^theme = ".*"\r?$', "theme = `"$themeId`"" `
+                     -replace '(?m)^darkTheme = ".*"\r?$', "darkTheme = `"$themeId`"" `
+                     -replace '(?m)^mode = ".*"\r?$', "mode = `"$Mode`""
+# The paper variant lives inside [appearance.themeVariants."<id>"]; the same key
+# name also appears under [export.profiles.options], so anchor on the header.
+$variantHeader = [regex]::Escape("[appearance.themeVariants.`"$themeId`"]")
+$patched = [regex]::Replace($patched,
+  "(?ms)(^$variantHeader\r?\n(?:(?!^\[).*\r?\n)*?)^paper = `"[^`"]*`"\r?$",
+  "`$1paper = `"$Variant`"")
 Set-Content -Path $settings -Value $patched -NoNewline -Encoding UTF8
-Write-Host "selected   -> appearance.theme = $themeName, mode = $Mode"
+Write-Host "selected   -> theme = $themeId, mode = $Mode, paper = $Variant"
 
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port"
 $proc = Start-Process -FilePath $exe -ArgumentList @($demo) -PassThru
@@ -119,12 +128,17 @@ try {
     $hdc = $gfx.GetHdc()
     $ok = [TyporaWindow]::PrintWindow($win, $hdc, 2)
     $gfx.ReleaseHdc($hdc)
+    $suffix = if ($PageDown -gt 0) { "-p$PageDown" } else { '' }
     if (-not $ok) {
-      Write-Warning 'PrintWindow failed — falling back to a screen copy'
+      # A screen copy is not a clean capture: it takes whatever is in front of
+      # the window, including the taskbar and any other app. Say so in the file
+      # name, so it can never be mistaken for one. The README images do not
+      # come from here — dev/make-screenshots.py renders them from an export.
+      Write-Warning 'PrintWindow failed — this will be a SCREEN COPY and may show other windows'
+      $suffix = "$suffix-screencopy"
       $gfx.CopyFromScreen($r.Left, $r.Top, 0, 0, (New-Object System.Drawing.Size $w, $h))
     }
     if (-not $Shot) {
-      $suffix = if ($PageDown -gt 0) { "-p$PageDown" } else { '' }
       $Shot = "docs\verify-typora2-$Mode-$Variant$suffix.png"
     }
     $shot = if ([System.IO.Path]::IsPathRooted($Shot)) { $Shot } else { Join-Path $repo $Shot }
