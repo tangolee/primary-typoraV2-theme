@@ -1,11 +1,13 @@
 # Primary for Typora 2 · 中文说明
 
+[English](README.md) · **简体中文**
+
 **[Primary](https://github.com/primary-theme/obsidian)（Cecilia May 的 Obsidian 暖纸 + 陶土色主题）的 Typora 2 移植版。**
 按 Typora 2 的结构化主题格式重写：Typora 能带进导出（Word、HTML、PDF）的东西写进 `theme.toml`，
 格式表达不了的装饰写进 `theme.css`。
 
 仓库是 [primary-typora-theme](https://github.com/tangolee/primary-typora-theme)（Typora 1 版）的 V2 版本，
-**只在本地做版本管理，没有建远程仓库、也没有发布**。
+代码在 [primary-typoraV2-theme](https://github.com/tangolee/primary-typoraV2-theme)。
 
 ![Primary for Typora 2 · 浅色](docs/screenshot-typora2-light.png)
 
@@ -42,6 +44,11 @@ Typora 2 完全不读 Typora 1 的 `.css` 主题（官方说法：拷进 Themes 
 | 点阵／格线纸                 | `[variants.paper]` + `theme.css`                | Typora 1 时代需要六个 CSS 文件才做到的事                 |
 
 ## 安装
+
+```bash
+git clone https://github.com/tangolee/primary-typoraV2-theme.git
+# 然后把 primary/ 目录拷进（或软链到）Typora 的 Themes 目录
+```
 
 1. **设置 ▸ 视图 ▸ 打开文件夹**，打开 Themes 目录（`%USERPROFILE%\.config\Typora\Themes`、`~/.config/Typora/Themes`）。
 2. 把整个 **`primary/`** 文件夹拷进去，得到 `Themes/primary/theme.toml`。

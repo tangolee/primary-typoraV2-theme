@@ -1,11 +1,13 @@
 # Primary for Typora 2
 
+**English** · [简体中文](README.zh-CN.md)
+
 **The [Primary](https://github.com/primary-theme/obsidian) theme — Cecilia May's warm paper-and-terracotta Obsidian
 theme — rebuilt in Typora 2's structured theme format: `theme.toml` for everything Typora can carry into exports,
 `theme.css` for the decoration it cannot name.**
 
 This repository is the Typora 2 port of [primary-typora-theme](https://github.com/tangolee/primary-typora-theme),
-which did the same job for Typora 1's plain-CSS themes. Nothing is published: it is versioned locally only.
+which did the same job for Typora 1's plain-CSS themes.
 
 ![Primary for Typora 2 — light mode](docs/screenshot-typora2-light.png)
 
@@ -44,6 +46,11 @@ the format's own vocabulary, with the rest kept as decoration.
 | Dotted / lined paper            | `[variants.paper]` + `theme.css`              | the thing Typora 1 needed six CSS files for              |
 
 ## Install
+
+```bash
+git clone https://github.com/tangolee/primary-typoraV2-theme.git
+# then copy (or symlink) the theme folder into Typora's Themes folder
+```
 
 1. **Settings ▸ View ▸ Open Folder** — this opens the Themes folder
    (`%USERPROFILE%\.config\Typora\Themes`, `~/.config/Typora/Themes`).
