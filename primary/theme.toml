@@ -15,7 +15,7 @@
 name = "Primary"
 color-scheme = "auto"
 author = "Cecilia May (Obsidian theme); Typora port by tangolee"
-version = "0.1.0"
+version = "0.1.1"
 description = "Warm paper-and-terracotta reading theme: Inter and HarmonyOS Sans SC on bundled Maple Mono, callout cards, pill tags and an optional dotted or lined paper."
 css = "theme.css"
 

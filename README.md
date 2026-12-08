@@ -47,7 +47,7 @@ the format's own vocabulary, with the rest kept as decoration.
 
 ## Install
 
-**The short path:** download [`primary-0.1.0.typora-theme`](https://github.com/tangolee/primary-typoraV2-theme/releases/latest)
+**The short path:** download [`primary-0.1.1.typora-theme`](https://github.com/tangolee/primary-typoraV2-theme/releases/latest)
 from the releases page and open it — Typora asks before installing it into the Themes folder and then offers to apply
 it. The zip is the whole `primary/` folder, fonts included.
 

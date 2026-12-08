@@ -517,7 +517,27 @@
    ---------------------------------------------------------------------------
    The checkbox itself takes the accent; a finished row reads as struck-out
    text in the muted ink. Selector per Typora 2's own list of stable classes.
+
+   The row also has to stay on one line, and that is not free: Typora 2 lays a
+   task row out in its *editor* stylesheet, which an exported page does not
+   carry. Without it `li` is `display: list-item`, the checkbox is an
+   inline-block and the label is a block-level `<p>`, so the label drops to the
+   next line and the box floats above it. Stating the row layout here is what
+   makes exported HTML and PDF match the editor.
    =========================================================================== */
+
+.ty-document .md-task-list-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  list-style: none;
+}
+
+.ty-document .md-task-list-item > .md-p {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
 
 .ty-document .md-task-list-item:has(> .md-task-list-control:checked) {
   color: var(--theme-muted);
