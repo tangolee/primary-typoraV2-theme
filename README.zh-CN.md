@@ -118,32 +118,20 @@ Primary 的可选点阵／格线纸做成了一个 **变体**：设置 ▸ 视�
 
 ## 验证情况
 
-- `primary/theme.toml` 通过 Typora 官方 schema 校验（<https://docs.typora.io/schema/theme-1.json>，副本在 `dev/`）；
-  `python dev/validate-theme.py` 还会检查 `css`、`[[fonts]]`、`[syntax]` 引用的文件是否都在主题文件夹里，
-  以及 `theme.css` 读取的每个 `var(--theme-*)` 是否都有对应变量。
-- `docs/` 下的图是**渲染出来的，不是窗口截图**，出自 Windows 上的 Typora 2.0.0（构建 `2.0.0-beta4+3ea25aa3`）。
-  `dev/export-demo.ps1` 用 Typora 自己的无头导出器导出 `docs/demo.md`，于是页面里带的是**编译后的主题**——
-  Typora 从 `theme.toml` 推出来的每一个 `--theme-*` / `--color-*` 变量，加上真实 DOM 与它的类名；
-  `dev/make-screenshots.py` 再用无头 Chrome 以 2x 渲染并裁切。窗口截图做不了这件事：它会拍进挡在前面的窗口、
-  任务栏，以及文档当时恰好停在的滚动位置。
+- `primary/theme.toml` 通过 Typora 官方 schema 校验（<https://docs.typora.io/schema/theme-1.json>）：
+  `css`、`[[fonts]]`、`[syntax]` 引用的文件都在主题文件夹里，`theme.css` 读取的每个 `var(--theme-*)` 都有对应变量。
+- `docs/` 下的图是**渲染出来的，不是窗口截图**，出自 Windows 上的 Typora 2.0.0（构建 `2.0.0-beta4+3ea25aa3`）：
+  先把 `docs/demo.md` 交给 Typora 自己的无头导出器导出，页面里带的就是**编译后的主题**——Typora 从 `theme.toml`
+  推出来的每一个 `--theme-*` / `--color-*` 变量，加上真实 DOM 与它的类名；再把那个页面交给无头 Chrome 渲染。
+  窗口截图做不了这件事：它会拍进挡在前面的窗口、任务栏，以及文档当时恰好停在的滚动位置。
 
-  ```bash
-  pwsh -File dev/export-demo.ps1 -Variants plain,dots,grid
-  python dev/make-screenshots.py
-  ```
+  下面两件事是这么查出来的，你自己导出 HTML 时会碰到：
 
-  渲染器会对导出页做两处修正，两处都是 Typora 编辑器本来就在做的事，且都不碰 `primary/`：
-
-  - **给导出的 `<main>` 补上 `ty-document`。** `theme.css` 的每一条规则都以 `.ty-document` 为前缀，而导出的 DOM
+  - **导出的 `<main>` 没有 `ty-document` 类。** `theme.css` 的每一条规则都以 `.ty-document` 为前缀，而导出的 DOM
     里没有这个类 —— 所以**在纯 HTML 导出里主题的装饰是失效的**：callout 卡片、胶囊标签、键帽、纸张纹理全部回落成
-    Typora 默认样式。导出页仍然带着全部变量，所以这是缺一个祖先类，不是缺主题。你自己导出 HTML 时值得知道这一点。
-  - **隐藏 `.md-html-block-inner`。** 编辑器的样式表里有 `.md-html-block-inner { display: none }`，导出页没有这条规则，
-    于是每个裸 HTML 块都会在渲染结果下面再打印一份转义后的源码。
-- `dev/try-in-typora.ps1` 会安装主题、用 Typora 打开 `docs/demo.md`、截取窗口，然后把机器恢复原状
-  （还原 `settings.toml`、删掉装进去的文件夹）。它的截图只用于肉眼查看；`PrintWindow` 失败而退回整屏拷贝时，
-  会把这一点写进文件名。
-- `dev/probe-theme.mjs` 是 DevTools 协议探针，需要 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 被采纳——本构建不采纳，
-  无论用环境变量还是命令行参数都开不出端口，所以它留给支持该参数的构建。
+    Typora 默认样式。导出页仍然带着全部变量，所以这是缺一个祖先类，不是缺主题。
+  - **导出页没有隐藏 `.md-html-block-inner`。** 编辑器的样式表里有 `.md-html-block-inner { display: none }`，
+    导出页没有这条规则，于是每个裸 HTML 块都会在渲染结果下面再打印一份转义后的源码。
 
 ## 目录结构
 
@@ -154,9 +142,10 @@ primary/                 主题文件夹 —— 装的就是它
   syntax/primary-*.json  代码块用的 TextMate 配色（浅色、深色）
   fonts/                 四个字族
   cover.webp             预览图（500 × 400）
-dev/                     校验、语法主题生成、导出与渲染脚本、Typora 试装脚本
 docs/                    演示文档与上面用到的渲染图
 ```
+
+校验主题、导出演示文档、渲染这些图片的脚本不在本仓库里——这里只放主题，不放工具链。
 
 ## 授权
 

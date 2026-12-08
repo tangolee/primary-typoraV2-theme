@@ -128,39 +128,24 @@ Primary's own typography.
 
 ## Verification
 
-- `primary/theme.toml` validates against Typora's published schema
-  (<https://docs.typora.io/schema/theme-1.json>, copied into `dev/`): `python dev/validate-theme.py` also checks
-  that every `css`, `[[fonts]]` and `[syntax]` path exists in the folder and that every `var(--theme-*)` the
-  stylesheet reads is a variable the theme defines.
+- `primary/theme.toml` validates against Typora's published schema (<https://docs.typora.io/schema/theme-1.json>):
+  every `css`, `[[fonts]]` and `[syntax]` path resolves inside the theme folder, and every `var(--theme-*)` that
+  `theme.css` reads is a variable the theme defines.
 - The images in `docs/` are **rendered, not screenshotted**, from Typora 2.0.0 (build `2.0.0-beta4+3ea25aa3`) on
-  Windows. `dev/export-demo.ps1` exports `docs/demo.md` through Typora's own headless exporter, so the page
-  carries the *compiled* theme — every `--theme-*` / `--color-*` token Typora derived from `theme.toml`, plus the
-  real DOM and its class names — and `dev/make-screenshots.py` renders that page with headless Chrome at 2x and
-  crops it. A window capture cannot do this job: it takes whatever is in front of the window, the taskbar, and
-  whatever scroll position the document happened to be left at.
+  Windows: `docs/demo.md` is exported through Typora's own headless exporter, so the page carries the *compiled*
+  theme — every `--theme-*` / `--color-*` token Typora derived from `theme.toml`, plus the real DOM and its class
+  names — and that page is then rendered with headless Chrome. A window capture cannot do this job: it takes
+  whatever is in front of the window, the taskbar, and whatever scroll position the document was left at.
 
-  ```bash
-  pwsh -File dev/export-demo.ps1 -Variants plain,dots,grid
-  python dev/make-screenshots.py
-  ```
+  Two things worth knowing if you export to HTML yourself, both found this way:
 
-  The renderer applies two corrections to the exported page. Both are things Typora's editor already does, and
-  neither touches `primary/`:
-
-  - **It adds `ty-document` to the exported `<main>`.** `theme.css` scopes every one of its rules to
-    `.ty-document`, and the export's DOM does not carry that class — so in a plain HTML export **the theme's
-    decoration is dead**: callout cards, pill tags, key caps and the paper texture all fall back to Typora's
-    defaults. The exported page still carries every token, so this is a missing ancestor class, not a missing
-    theme. Worth knowing if you export to HTML yourself.
-  - **It hides `.md-html-block-inner`.** The editor's stylesheet has `.md-html-block-inner { display: none }`;
-    the export ships no such rule, so every raw HTML block prints its escaped source underneath the rendered
-    result.
-- `dev/try-in-typora.ps1` installs the theme, launches Typora on `docs/demo.md`, captures the window and puts the
-  machine back (it restores `settings.toml` and removes the folder). Its capture is for eyeballing only, and it
-  says so in the file name when `PrintWindow` fails and it has to fall back to a screen copy.
-- `dev/probe-theme.mjs` is a DevTools-protocol probe. It needs `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` to be
-  honoured, which this build does not do — no port opens, by environment variable or by command-line argument —
-  so the probe is kept for builds that do.
+  - **The export's `<main>` carries no `ty-document` class.** `theme.css` scopes every one of its rules to
+    `.ty-document`, so in a plain HTML export **the theme's decoration is dead**: callout cards, pill tags, key caps
+    and the paper texture all fall back to Typora's defaults. The exported page still carries every token, so this is
+    a missing ancestor class, not a missing theme.
+  - **The export does not hide `.md-html-block-inner`.** The editor's stylesheet has
+    `.md-html-block-inner { display: none }`; the export ships no such rule, so every raw HTML block prints its
+    escaped source underneath the rendered result.
 
 ## Repository layout
 
@@ -171,9 +156,11 @@ primary/                 the theme folder — this is what you install
   syntax/primary-*.json  TextMate colour themes for code blocks (light, dark)
   fonts/                 the four bundled families
   cover.webp             preview thumbnail (500 × 400)
-dev/                     validation, syntax-theme generation, the export and render scripts, the Typora try-out script
 docs/                    demo document and the rendered images used above
 ```
+
+The scripts that validate the theme, export the demo and render these images are kept out of this repository; it
+ships the theme, not the toolchain.
 
 ## Licence
 

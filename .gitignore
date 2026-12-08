@@ -26,3 +26,6 @@ docs/crop-*.png
 
 # release artefacts built by dev/pack-release.ps1
 dist/
+
+# local toolchain — kept out of the repository on purpose
+dev/
