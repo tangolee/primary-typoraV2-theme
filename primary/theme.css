@@ -124,8 +124,7 @@
   border: none;
   border-radius: 4px;
   padding: 0.16em 0.5em;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05),
-              inset 0 -2px 0 0 rgba(0, 0, 0, 0.07);
+  box-shadow: var(--theme-inset-soft), var(--theme-inset-deep);
   white-space: nowrap;
 }
 
@@ -226,8 +225,7 @@
   border: none;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08),
-              0 1px 6px 0 rgba(0, 0, 0, 0.12);
+  box-shadow: var(--theme-callout-outline), var(--theme-callout-shadow);
 }
 
 .ty-document .md-alert-note,
@@ -248,8 +246,7 @@
 .ty-document .md-alert > .md-p:first-child {
   font-weight: 650;
   color: var(--theme-heading);
-  box-shadow: inset 0 -1px 0 0 rgba(0, 0, 0, 0.05),
-              inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: var(--theme-callout-title-shadow);
 }
 
 .ty-document .md-alert .md-alert-text {
@@ -277,7 +274,7 @@
   background-color: color-mix(in srgb, var(--callout-color) var(--theme-callout-tint), var(--theme-bg));
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 6px 0 rgba(0, 0, 0, 0.12);
+  box-shadow: var(--theme-callout-outline), var(--theme-callout-shadow);
 }
 
 .ty-document .callout-title {
@@ -352,6 +349,10 @@
 
 /* Emphasis inside a quote keeps its own palette (the same inks, no surprise
    inheritance from the quote's own colour). */
+.ty-document .md-blockquote {
+  box-shadow: var(--theme-quote-shadow);
+}
+
 .ty-document .md-blockquote strong { color: var(--theme-accent); }
 .ty-document .md-blockquote em { color: var(--theme-italic-ink); }
 
@@ -471,6 +472,27 @@
   text-decoration-color: var(--theme-muted);
 }
 
+/* Primary's checkbox: V2 ships the geometry, we only retune the ink. */
+.ty-document .md-task-list-control {
+  border-color: var(--theme-checkbox-border);
+  border-radius: 4px;
+  background: var(--theme-checkbox-bg, transparent);
+}
+
+.ty-document .md-task-list-control:hover {
+  border-color: var(--theme-checkbox-border-hover);
+  box-shadow: 0 0 0 3px var(--theme-inset-soft);
+}
+
+.ty-document .md-task-list-control:checked {
+  border-color: var(--theme-checkbox-checked);
+  background: var(--theme-checkbox-checked);
+}
+
+.ty-document .md-task-list-control:checked::after {
+  border-color: var(--theme-checkbox-tick);
+}
+
 /* ===========================================================================
    09 · PAPER TEXTURE
    ---------------------------------------------------------------------------
@@ -500,5 +522,53 @@
   background-position: 0 0, 0 0, 0 0;
 }
 
+/* ===========================================================================
+   10 · APPLICATION CHROME
+   ---------------------------------------------------------------------------
+   Typora 2's workbench (sidebar, title bar, menus, command palette, settings)
+   is not part of the theme contract: [chrome] can recolour it but cannot name
+   a font family. This block is the one place the UI is inked, and it is
+   deliberately HarmonyOS Sans SC rather than var(--theme-body-font) — the
+   document face starts with Inter and would make the chrome Latin-first.
+   It only applies while Primary is the active theme.
+   =========================================================================== */
 
+:root {
+  --ty-ui-font: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --ui-font: var(--ty-ui-font);
+}
 
+/* Top-level chrome: some overlays are mounted outside .wb-root, so they need
+   their own rule. Emoji glyph boxes and the math preview keep their own faces. */
+.wb-root,
+.wb-sidebar-menu,
+.wb-command-palette,
+.wb-settings-panel,
+.wb-settings-app,
+.wb-menu,
+.wb-ftb-menu,
+.wb-emoji-dialog,
+.wb-ai-overlay,
+.wb-citation-card,
+.wb-file-hover-card,
+.wb-inline-palette-frame,
+.wb-math-autocomplete-hint,
+.md-toc-menu,
+.md-code-tooltip-host,
+.md-image-toolbar-host,
+.md-link-toolbar-host,
+.md-meta-panel-host,
+.ty-mouse-gutter-tooltip,
+.wb-file-diff-gap {
+  font-family: var(--ty-ui-font);
+}
+
+/* Windows / Linux scrollbars. V2 paints the thumb from --wb-scrollbar-rgb on
+   the thumb itself, so the inherited root value is not enough. */
+html:is([data-os=win], [data-os=linux]) ::-webkit-scrollbar-thumb {
+  --wb-scrollbar-rgb: var(--theme-scrollbar-rgb);
+}
+
+html:is([data-os=win], [data-os=linux]) ::-webkit-scrollbar-thumb:hover {
+  --wb-scrollbar-rgb: var(--theme-scrollbar-hover-rgb);
+}

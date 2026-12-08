@@ -53,6 +53,24 @@ pill3-ink = "hsl(205, 85%, 25%)"
 pill3-bg = "hsla(186, 64%, 46%, 0.2)"
 callout-tint = "32.5%"
 callout-body = "color-mix(in srgb, hsl(35, 37%, 92%) 50%, hsl(35, 36%, 96%))"
+# Hairline/lip that make a kbd cap read as raised. Tokenised so the dark build
+# can flip them to white insets instead of black ones on a near-black surface.
+inset-soft = "rgba(0, 0, 0, 0.05)"
+inset-deep = "rgba(0, 0, 0, 0.07)"
+# Callout card shading; the dark build uses a stronger outline and shadow.
+callout-outline = "inset 0 0 0 1px rgba(0, 0, 0, 0.08)"
+callout-shadow = "0 1px 6px 0 rgba(0, 0, 0, 0.12)"
+callout-title-shadow = "inset 0 -1px 0 0 rgba(0, 0, 0, 0.05), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2)"
+checkbox-bg = "hsl(36, 38%, 98%)"
+# Task-list checkbox, quote hairline and Windows/Linux scrollbar ink. All are
+# tokenised so the dark build can invert the ramps the way V1 did.
+checkbox-border = "hsl(37, 38%, 83%)"
+checkbox-border-hover = "hsl(34, 37%, 70%)"
+checkbox-checked = "hsl(149, 50%, 39%)"
+checkbox-tick = "hsl(36, 38%, 98%)"
+quote-shadow = "inset 0 -1px 0 0 rgba(0, 0, 0, 0.03)"
+scrollbar-rgb = "228 215 195"
+scrollbar-hover-rgb = "197 181 160"
 paper-dots = "transparent"
 paper-grid = "transparent"
 
@@ -94,8 +112,16 @@ tag-border-hover = "rgba(0, 0, 0, 0.25)"
 italic-ink = "hsl(200, 64%, 37%)"
 anchor-ink = "hsl(40, 98%, 36%)"
 callout-body = "color-mix(in srgb, hsl(35, 37%, 92%) 50%, hsl(35, 36%, 96%))"
-paper-dots = "transparent"
-paper-grid = "transparent"
+checkbox-bg = "hsl(36, 38%, 98%)"
+checkbox-border = "hsl(37, 38%, 83%)"
+checkbox-border-hover = "hsl(34, 37%, 70%)"
+checkbox-checked = "hsl(149, 50%, 39%)"
+checkbox-tick = "hsl(36, 38%, 98%)"
+scrollbar-rgb = "228 215 195"
+scrollbar-hover-rgb = "197 181 160"
+# paper-dots / paper-grid are intentionally NOT set here: [variants.paper]
+# patches them into the shared [vars] map, and a light/dark value would win
+# over the variant and make the choice look broken.
 
 # ============================================================================
 # [vars.dark] — the same sheet read by lamplight
@@ -139,8 +165,19 @@ pill2-ink = "hsl(4, 91%, 67%)"
 pill3-ink = "hsl(194, 59%, 56%)"
 callout-tint = "32.5%"
 callout-body = "color-mix(in srgb, hsl(30, 17%, 14%) 50%, hsl(30, 19%, 15%))"
-paper-dots = "transparent"
-paper-grid = "transparent"
+inset-soft = "rgba(255, 255, 255, 0.06)"
+inset-deep = "rgba(255, 255, 255, 0.10)"
+callout-outline = "inset 0 0 0 1px rgba(0, 0, 0, 0.18)"
+callout-shadow = "0 1px 6px 0 rgba(0, 0, 0, 0.3)"
+callout-title-shadow = "inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25), inset 0 1px 1px 0 rgba(255, 255, 255, 0.1)"
+checkbox-bg = "hsl(24, 18%, 11%)"
+checkbox-border = "hsl(33, 27%, 33%)"
+checkbox-border-hover = "hsl(34, 24%, 46%)"
+checkbox-checked = "hsl(155, 78%, 29%)"
+checkbox-tick = "hsl(32, 48%, 85%)"
+scrollbar-rgb = "66 47 31"
+scrollbar-hover-rgb = "145 121 89"
+# See [vars.light]: paper-dots / paper-grid stay in the shared map only.
 
 # ============================================================================
 # [elements] — the document body
