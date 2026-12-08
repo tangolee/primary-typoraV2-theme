@@ -1,0 +1,504 @@
+/* ===========================================================================
+   Primary for Typora — theme.css  (Typora 2)
+
+   A port of the Obsidian theme "Primary" by Cecilia May
+   (https://github.com/primary-theme/obsidian, GPL-3.0) to Typora 1, carried
+   over to Typora 2's structured theme format.
+
+   What lives here, and why
+   ---------------------------------------------------------------------------
+   theme.toml holds everything the format can name: fonts, measure, colours,
+   heading sizes, quote/code/table/list shapes, window chrome, the bundled
+   fonts and the code palette. Typora reads those numbers to lay out long
+   documents and to build HTML/PDF and Word exports, so they belong there.
+
+   This sheet only adds decoration that theme.toml has no key for:
+
+     01 · Document typography      font features, italic ink, mark tints
+     02 · Keyboard caps            the little key chip
+     03 · Pill tags                [#tag](#tag) pills and their three tints
+     04 · Callout cards            title row, tinted body, Obsidian palettes
+     05 · Lists                    per-level bullet ink
+     06 · Footnotes, TOC, meta     the three card-ish blocks
+     07 · Code fences              the language badge, neutral strong/em
+     08 · Task lists               struck-through done rows
+     09 · Paper texture            dots or grid, chosen in Settings ▸ View
+
+   Rules of the house (Typora 2 asks for these):
+     · Decorate, don't re-layout — no sizes, margins or padding that would
+       move a block, no sibling/position selectors across blocks.
+     · Select by class: .ty-document, .md-p, .md-h1…, .md-blockquote,
+       .md-fences, .md-table, .md-list-item, .md-alert, .md-toc.
+     · Stay inside the theme folder: no @import, no remote url().
+   =========================================================================== */
+
+/* ===========================================================================
+   01 · DOCUMENT TYPOGRAPHY
+   ---------------------------------------------------------------------------
+   Primary's signature "medium-light" body weight comes from theme.toml
+   (font-weight = 450). What is left is the OpenType set: `calt` keeps the
+   contextual alternates, `ss03` gives Inter its single-storey a, and the cv
+   features swap in the rounder forms Primary was set with.
+
+   Italic is slate blue and bold is terracotta; [elements.strong] can carry the
+   bold ink, but no [elements] table has a key for the italic one, so `em`
+   is inked here. Bold+italic goes near-black, as in the Obsidian original.
+   =========================================================================== */
+
+.ty-document {
+  font-feature-settings: "calt" 1, "case" 0, "ccmp" 1, "ss03" 1,
+                         "cv01" 1, "cv05" 1, "cv06" 1, "cv08" 0,
+                         "cv11" 1, "cv12" 0, "cv13" 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  word-wrap: break-word;
+}
+
+.ty-document em {
+  font-style: italic;
+  font-weight: 450;
+  color: var(--theme-italic-ink);
+}
+
+.ty-document strong em,
+.ty-document em strong {
+  color: var(--theme-heading);
+  font-style: italic;
+  font-weight: 700;
+}
+
+.ty-document del {
+  text-decoration-color: var(--theme-del);
+}
+
+/* `==highlight==` — Primary ships four tints: plain, +bold, +italic, +both.
+   The base tint comes from [vars] highlight; the paired tints need a class
+   context, so they are set here. */
+.ty-document mark {
+  padding: 0.06em 0.3em;
+  border-radius: 3px;
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.ty-document strong mark,
+.ty-document mark strong {
+  background-color: hsla(350, 84%, 63%, 0.2);
+  color: var(--theme-heading);
+}
+
+.ty-document em mark,
+.ty-document mark em {
+  background-color: hsla(186, 64%, 46%, 0.2);
+  color: inherit;
+}
+
+.ty-document strong em mark,
+.ty-document em strong mark {
+  background-color: hsla(236, 100%, 72%, 0.2);
+  color: var(--theme-heading);
+}
+
+/* Markdown's own syntax characters (`**`, `#`, backticks) — [vars]
+   syntax-marker covers them, this is the faint fallback for comments. */
+.ty-document .md-comment {
+  color: var(--theme-muted);
+  opacity: 0.65;
+}
+
+/* ===========================================================================
+   02 · KEYBOARD CAPS
+   ---------------------------------------------------------------------------
+   A chip with a hairline and a bottom lip: the lip is what makes it read as a
+   key rather than as inline code. The lip is drawn with inset shadows instead
+   of a border so the cap keeps its height inside a line of text.
+   =========================================================================== */
+
+.ty-document kbd {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.82em;
+  color: var(--theme-kbd-ink);
+  background: var(--theme-surface);
+  border: none;
+  border-radius: 4px;
+  padding: 0.16em 0.5em;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05),
+              inset 0 -2px 0 0 rgba(0, 0, 0, 0.07);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   03 · PILL TAGS
+   ---------------------------------------------------------------------------
+   Typora throws user `class`/`id`/`data-*` away while rendering live preview,
+   so a class-based pill can never light up in the editor. Markdown links keep
+   their `href`, so the pills hang off a reserved, deliberately dead anchor:
+
+       [#primary-features](#tag)     default pill
+       [#yellow-pill](#tag-1)        tint 1 — ochre
+       [#red-pill](#tag-2)           tint 2 — terracotta
+       [#blue-pill](#tag-3)          tint 3 — slate
+
+   The `#tag*` targets are not real heading ids, so the links stay inert. The
+   `.tag` / `.tag-1…3` classes are kept as well: they survive HTML/PDF export,
+   so exported files stay styled.
+   =========================================================================== */
+
+/* Interior anchors — a heading's own link, a link to a section — are ochre in
+   Primary, while external links stay terracotta. [elements.link] carries one
+   colour only, so the ochre is set here. It is deliberately the *weakest*
+   colour rule of the three: the pill rules below and the table-of-contents
+   rules in section 06 both outrank it and are declared after it. */
+.ty-document a[href^="#"] {
+  color: var(--theme-anchor-ink);
+}
+
+.ty-document a[href="#tag"],
+.ty-document a[href="#tag-1"],
+.ty-document a[href="#tag-2"],
+.ty-document a[href="#tag-3"],
+.ty-document .tag {
+  display: inline-block;
+  font-size: 0.86em;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.55;
+  color: var(--theme-tag-ink);
+  background: var(--theme-tag-bg);
+  border-radius: 1em;
+  padding: 0.06em 0.72em;
+  margin: 0 0.1em;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: inset 0 -0.1em 0 0 rgba(0, 0, 0, 0.08),
+              inset 0 0 0 1px var(--theme-tag-border);
+  transition: color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ty-document a[href="#tag"]:hover,
+.ty-document a[href="#tag-1"]:hover,
+.ty-document a[href="#tag-2"]:hover,
+.ty-document a[href="#tag-3"]:hover,
+.ty-document .tag:hover {
+  box-shadow: inset 0 -0.1em 0 0 rgba(0, 0, 0, 0.08),
+              inset 0 0 0 1px var(--theme-tag-border-hover),
+              0 0 0 3px rgba(0, 0, 0, 0.03);
+  text-decoration: none;
+}
+
+.ty-document a[href="#tag-1"],
+.ty-document .tag-1 {
+  color: var(--theme-pill1-ink);
+  background: var(--theme-pill1-bg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+.ty-document a[href="#tag-2"],
+.ty-document .tag-2 {
+  color: var(--theme-pill2-ink);
+  background: var(--theme-pill2-bg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+.ty-document a[href="#tag-3"],
+.ty-document .tag-3 {
+  color: var(--theme-pill3-ink);
+  background: var(--theme-pill3-bg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+
+
+/* ===========================================================================
+   04 · CALLOUT CARDS
+   ---------------------------------------------------------------------------
+   [vars] alert-note … alert-caution give Typora's own alerts their hue. What
+   the format has no key for is Primary's shape: a rounded tinted card with a
+   title row, a hairline between title and body, and a slightly sunken body.
+
+   The tint is mixed from the alert hue at Primary's 32.5%, over the page
+   background, so a card never looks pasted on in either appearance.
+   =========================================================================== */
+
+.ty-document .md-alert {
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+              0 1px 6px 0 rgba(0, 0, 0, 0.12);
+}
+
+.ty-document .md-alert-note,
+.ty-document .md-alert-tip,
+.ty-document .md-alert-important,
+.ty-document .md-alert-warning,
+.ty-document .md-alert-caution {
+  background-color: color-mix(in srgb, var(--alert-hue) var(--theme-callout-tint), var(--theme-bg));
+}
+
+.ty-document .md-alert-note { --alert-hue: var(--theme-alert-note); }
+.ty-document .md-alert-tip { --alert-hue: var(--theme-alert-tip); }
+.ty-document .md-alert-important { --alert-hue: var(--theme-alert-important); }
+.ty-document .md-alert-warning { --alert-hue: var(--theme-alert-warning); }
+.ty-document .md-alert-caution { --alert-hue: var(--theme-alert-caution); }
+
+/* Title row — it is the card's heading, so it takes heading ink. */
+.ty-document .md-alert > .md-p:first-child {
+  font-weight: 650;
+  color: var(--theme-heading);
+  box-shadow: inset 0 -1px 0 0 rgba(0, 0, 0, 0.05),
+              inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.ty-document .md-alert .md-alert-text {
+  font-size: 1em;
+  font-weight: 650;
+  color: var(--theme-heading);
+  text-transform: none;
+}
+
+.ty-document .md-alert-text-container svg,
+.ty-document .md-alert-text svg {
+  fill: var(--alert-hue, currentColor);
+}
+
+/* Body — everything under the title sits on the calmer tint. */
+.ty-document .md-alert > .md-p:first-child ~ * {
+  background-color: var(--theme-callout-body);
+}
+
+/* Obsidian-style callouts written as raw HTML keep working:
+     <div class="callout" data-callout="info" data-callout-title="…">…</div> */
+.ty-document .callout {
+  --callout-color: rgb(182 196 182);
+  margin: 1.25rem 0;
+  background-color: color-mix(in srgb, var(--callout-color) var(--theme-callout-tint), var(--theme-bg));
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 6px 0 rgba(0, 0, 0, 0.12);
+}
+
+.ty-document .callout-title {
+  padding: 0.68rem 1.15rem;
+  font-weight: 650;
+  color: var(--theme-heading);
+}
+
+.ty-document .callout-title::before {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.55em;
+  border-radius: 50%;
+  background: var(--callout-color);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.ty-document .callout-content {
+  background-color: var(--theme-callout-body);
+  padding: 0.7rem 1.15rem 0.95rem;
+}
+
+.ty-document .callout[data-callout="note"] { --callout-color: rgb(200 175 155); }
+.ty-document .callout[data-callout="abstract"],
+.ty-document .callout[data-callout="summary"],
+.ty-document .callout[data-callout="tldr"] { --callout-color: rgb(34 152 225); }
+.ty-document .callout[data-callout="info"] { --callout-color: rgb(71 162 187); }
+.ty-document .callout[data-callout="todo"] { --callout-color: rgb(58 173 252); }
+.ty-document .callout[data-callout="tip"],
+.ty-document .callout[data-callout="hint"] { --callout-color: rgb(70 206 185); }
+.ty-document .callout[data-callout="important"] { --callout-color: rgb(246 113 118); }
+.ty-document .callout[data-callout="success"],
+.ty-document .callout[data-callout="check"],
+.ty-document .callout[data-callout="done"] { --callout-color: rgb(87 200 83); }
+.ty-document .callout[data-callout="question"],
+.ty-document .callout[data-callout="help"],
+.ty-document .callout[data-callout="faq"] { --callout-color: rgb(130 190 235); }
+.ty-document .callout[data-callout="warning"],
+.ty-document .callout[data-callout="caution"],
+.ty-document .callout[data-callout="attention"] { --callout-color: rgb(255 161 32); }
+.ty-document .callout[data-callout="failure"],
+.ty-document .callout[data-callout="fail"],
+.ty-document .callout[data-callout="missing"] { --callout-color: rgb(226 72 86); }
+.ty-document .callout[data-callout="danger"],
+.ty-document .callout[data-callout="error"] { --callout-color: rgb(226 72 86); }
+.ty-document .callout[data-callout="bug"] { --callout-color: rgb(153 93 133); }
+.ty-document .callout[data-callout="example"] { --callout-color: rgb(216 141 130); }
+.ty-document .callout[data-callout="quote"],
+.ty-document .callout[data-callout="cite"] { --callout-color: rgb(173 214 171); }
+
+/* ===========================================================================
+   05 · LISTS
+   ---------------------------------------------------------------------------
+   The bullet shape and its ink come from [elements.list]; Primary also steps
+   the ink down through the levels — grey, then terracotta, then slate. Nest
+   from the outside in: a bullet only ever sits on .md-list-item::after.
+   =========================================================================== */
+
+.ty-document .md-list-ul .md-list-ul > .md-list-item::after {
+  color: var(--theme-accent);
+}
+
+.ty-document .md-list-ul .md-list-ul .md-list-ul > .md-list-item::after {
+  color: var(--theme-italic-ink);
+}
+
+.ty-document .md-list-ol > .md-list-item::after {
+  font-weight: 550;
+}
+
+/* Emphasis inside a quote keeps its own palette (the same inks, no surprise
+   inheritance from the quote's own colour). */
+.ty-document .md-blockquote strong { color: var(--theme-accent); }
+.ty-document .md-blockquote em { color: var(--theme-italic-ink); }
+
+/* ===========================================================================
+   06 · FOOTNOTES, TOC, FRONT MATTER
+   =========================================================================== */
+
+.ty-document .md-footnote {
+  font-size: 0.72em;
+  color: var(--theme-link);
+  background: var(--theme-surface);
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+  font-weight: 550;
+}
+
+.ty-document .md-footnote a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The table-of-contents block is a quiet card, and its rows are document text,
+   not links — until you point at one. */
+.ty-document .md-toc {
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.92rem;
+}
+
+.ty-document .md-toc a[href^="#"],
+.ty-document .md-toc a,
+.ty-document .md-toc-inner {
+  color: var(--theme-text);
+  text-decoration: none;
+}
+
+.ty-document .md-toc a[href^="#"]:hover .md-toc-inner,
+.ty-document .md-toc a:hover .md-toc-inner,
+.ty-document .md-toc-inner:hover {
+  color: var(--theme-link);
+  text-decoration: underline;
+}
+
+/* YAML front matter, boxed like the TOC */
+.ty-document .md-meta-block {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8em;
+  color: var(--theme-muted);
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  padding: 0.85rem 1.05rem;
+}
+
+/* Images sit slightly inside the text column rather than on its edge */
+.ty-document .md-image img,
+.ty-document img {
+  border-radius: 3px;
+}
+
+/* Definition lists (Pandoc) */
+.ty-document dl dt {
+  font-weight: 650;
+  color: var(--theme-heading);
+}
+
+.ty-document dl dd {
+  margin-left: 1.4em;
+  color: var(--theme-muted);
+}
+
+/* ===========================================================================
+   07 · CODE FENCES
+   ---------------------------------------------------------------------------
+   The fence card itself — background, radius, code size — is [elements.code-
+   block]; the code colours are [syntax]. Left over: the always-visible
+   language badge in the top-right corner, and keeping bold/italic inside a
+   fence neutral (they would otherwise pick up the document's red and blue).
+   =========================================================================== */
+
+.ty-document .md-fences::after {
+  content: attr(lang);
+  position: absolute;
+  top: 0.62rem;
+  right: 1rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--theme-muted);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.ty-document .md-fences:not([lang])::after,
+.ty-document .md-fences[lang=""]::after {
+  content: "";
+}
+
+.ty-document .md-fences strong,
+.ty-document .md-fences em {
+  color: inherit;
+}
+
+/* ===========================================================================
+   08 · TASK LISTS
+   ---------------------------------------------------------------------------
+   The checkbox itself takes the accent; a finished row reads as struck-out
+   text in the muted ink. Selector per Typora 2's own list of stable classes.
+   =========================================================================== */
+
+.ty-document .md-task-list-item:has(> .md-task-list-control:checked) {
+  color: var(--theme-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--theme-muted);
+}
+
+/* ===========================================================================
+   09 · PAPER TEXTURE
+   ---------------------------------------------------------------------------
+   Primary's optional dotted or lined paper. It used to be a second theme file
+   per pattern; in Typora 2 it is a variant — Settings ▸ View ▸ Paper — and the
+   choice only sets two custom variables, which are read here.
+
+   Both layers are always declared. A choice switches one of them on and
+   leaves the other at `transparent`, which costs nothing and keeps the plain
+   theme pixel-identical to before.
+
+   The ink is mixed from the text colour, not from a fixed grey: the grey ramps
+   run light→dark in one palette and dark→light in the other, so no single step
+   gives a matched pair. Measured at 15% (dots) and 6% (grid — a full grid puts
+   far more ink on the page than a field of dots):
+
+       light   bg 96% L  →  dots 85% L   Δ ≈ 11
+       dark    bg 15% L  →  dots 24% L   Δ ≈  9
+   =========================================================================== */
+
+.ty-document {
+  background-image:
+    radial-gradient(circle, var(--theme-paper-dots, transparent) 1px, transparent 1px),
+    linear-gradient(to left, var(--theme-paper-grid, transparent) 1px, transparent 1px),
+    linear-gradient(to top, var(--theme-paper-grid, transparent) 1px, transparent 1px);
+  background-size: 50px 50px, 50px 50px, 50px 50px;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+
+

@@ -1,0 +1,21 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editor swap / backup files
+*~
+*.swp
+*.swo
+
+# locally packed theme archives
+*.typora-theme
+*.zip
+
+# screenshots taken while trying the theme out
+docs/verify-*.png
+docs/bisect-*.png
+docs/manual-*.png
+docs/variant*.png
+docs/settings-*.png
+docs/crop-*.png

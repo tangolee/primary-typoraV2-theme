@@ -1,0 +1,384 @@
+#:schema https://docs.typora.io/schema/theme-1.json
+# ============================================================================
+# Primary for Typora — Typora 2 theme definition
+#
+# A port of the Obsidian theme "Primary" by Cecilia May
+# (https://github.com/primary-theme/obsidian, GPL-3.0) to Typora 1, and now
+# re-expressed in Typora 2's structured theme format: colours, sizes and eating
+# rules live here so the editor, HTML/PDF export and Word export all read the
+# same numbers; anything the format cannot name (callout cards, pill tags,
+# keyboard caps, the paper texture) lives in theme.css beside this file.
+#
+# palette "Classic Original" — warm paper greys, terracotta ink, slate blue.
+# ============================================================================
+
+name = "Primary"
+color-scheme = "auto"
+author = "Cecilia May (Obsidian theme); Typora port by tangolee"
+version = "2.0.0"
+description = "Warm paper-and-terracotta reading theme: Inter and HarmonyOS Sans SC on bundled Maple Mono, callout cards, pill tags and an optional dotted or lined paper."
+css = "theme.css"
+
+# ============================================================================
+# [vars] — fonts, measure, colours
+# ============================================================================
+
+[vars]
+body-font = '"Inter", "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'
+heading-font = '"Inter", "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif'
+mono-font = '"Maple Mono NF CN", "Maple Mono NF", "Cascadia Code", "Cascadia Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "Microsoft YaHei Mono", monospace'
+font-size = "16px"
+font-weight = 450
+line-height = 1.6
+letter-spacing = "0"
+# Typora 1 used #write max-width 54rem *including* its 2.5rem side padding.
+# content-width excludes padding, so 54 − 2 × 2.5 = 49rem ≈ 784px of live text.
+content-width = "49rem"
+paragraph-spacing = "0.85rem"
+text-align = "left"
+
+# ── theme.css knobs ─────────────────────────────────────────────────────────
+# Custom keys are exposed to theme.css as var(--theme-<key>). Everything the
+# [elements] tables already express is not repeated here.
+kbd-ink = "#a32f22"
+tag-ink = "hsl(200, 64%, 37%)"
+tag-bg = "rgba(255, 255, 255, 0.5)"
+tag-border = "rgba(0, 0, 0, 0.15)"
+tag-border-hover = "rgba(0, 0, 0, 0.25)"
+pill1-ink = "hsl(40, 98%, 36%)"
+pill1-bg = "hsla(44, 100%, 50%, 0.2)"
+pill2-ink = "hsl(4, 72%, 35%)"
+pill2-bg = "hsla(350, 84%, 63%, 0.2)"
+pill3-ink = "hsl(205, 85%, 25%)"
+pill3-bg = "hsla(186, 64%, 46%, 0.2)"
+callout-tint = "32.5%"
+callout-body = "color-mix(in srgb, hsl(35, 37%, 92%) 50%, hsl(35, 36%, 96%))"
+paper-dots = "transparent"
+paper-grid = "transparent"
+
+# ============================================================================
+# [vars.light] — Primary · Classic Original, light
+# ============================================================================
+
+[vars.light]
+bg = "hsl(35, 36%, 96%)"
+text = "hsl(31, 45%, 24%)"
+heading = "hsl(33, 54%, 17%)"
+muted = "hsl(35, 28%, 40%)"
+accent = "hsl(4, 72%, 55%)"
+link = "hsl(4, 72%, 55%)"
+syntax-marker = "hsl(34, 37%, 70%)"
+surface = "hsl(35, 37%, 92%)"
+surface-hover = "hsl(34, 34%, 90%)"
+code-bg = "hsl(35, 37%, 92%)"
+inline-code-bg = "hsl(36, 38%, 98%)"
+border = "hsl(37, 38%, 83%)"
+highlight = "hsla(44, 100%, 50%, 0.2)"
+selection = "hsla(34, 37%, 70%, 0.42)"
+block-selection = "hsla(34, 37%, 70%, 0.3)"
+caret = "hsl(4, 56%, 48%)"
+del = "hsl(34, 29%, 60%)"
+placeholder = "hsl(34, 29%, 60%)"
+alert-note = "rgb(200 175 155)"
+alert-tip = "rgb(70 206 185)"
+alert-important = "rgb(246 113 118)"
+alert-warning = "rgb(255 161 32)"
+alert-caution = "rgb(226 72 86)"
+
+# custom light knobs
+kbd-ink = "hsl(4, 72%, 35%)"
+tag-ink = "hsl(200, 64%, 37%)"
+tag-bg = "rgba(255, 255, 255, 0.5)"
+tag-border = "rgba(0, 0, 0, 0.15)"
+tag-border-hover = "rgba(0, 0, 0, 0.25)"
+italic-ink = "hsl(200, 64%, 37%)"
+anchor-ink = "hsl(40, 98%, 36%)"
+callout-body = "color-mix(in srgb, hsl(35, 37%, 92%) 50%, hsl(35, 36%, 96%))"
+paper-dots = "transparent"
+paper-grid = "transparent"
+
+# ============================================================================
+# [vars.dark] — the same sheet read by lamplight
+# ============================================================================
+
+[vars.dark]
+bg = "hsl(30, 19%, 15%)"
+text = "hsl(34, 39%, 74%)"
+heading = "hsl(32, 48%, 85%)"
+muted = "hsl(35, 27%, 55%)"
+accent = "hsl(4, 91%, 67%)"
+link = "hsl(4, 91%, 67%)"
+syntax-marker = "hsl(33, 27%, 33%)"
+surface = "hsl(30, 17%, 14%)"
+surface-hover = "hsl(28, 22%, 19%)"
+code-bg = "hsl(30, 17%, 14%)"
+inline-code-bg = "hsl(24, 18%, 11%)"
+border = "hsl(28, 22%, 19%)"
+highlight = "hsla(44, 100%, 50%, 0.2)"
+selection = "hsla(34, 24%, 40%, 0.5)"
+block-selection = "hsla(34, 24%, 40%, 0.32)"
+caret = "hsl(4, 91%, 67%)"
+del = "hsl(35, 27%, 55%)"
+placeholder = "hsl(34, 24%, 46%)"
+alert-note = "rgb(200 175 155)"
+alert-tip = "rgb(70 206 185)"
+alert-important = "rgb(246 113 118)"
+alert-warning = "rgb(255 161 32)"
+alert-caution = "rgb(226 72 86)"
+
+# custom dark knobs
+kbd-ink = "hsl(5, 94%, 73%)"
+tag-ink = "hsl(197, 48%, 49%)"
+tag-bg = "rgba(0, 0, 0, 0.3)"
+tag-border = "rgba(0, 0, 0, 0.25)"
+tag-border-hover = "rgba(0, 0, 0, 0.35)"
+italic-ink = "hsl(194, 59%, 56%)"
+anchor-ink = "hsl(42, 79%, 51%)"
+pill1-ink = "hsl(42, 79%, 51%)"
+pill2-ink = "hsl(4, 91%, 67%)"
+pill3-ink = "hsl(194, 59%, 56%)"
+callout-tint = "32.5%"
+callout-body = "color-mix(in srgb, hsl(30, 17%, 14%) 50%, hsl(30, 19%, 15%))"
+paper-dots = "transparent"
+paper-grid = "transparent"
+
+# ============================================================================
+# [elements] — the document body
+# ============================================================================
+
+[elements.headings]
+weight = 650
+line-height = 1.3
+letter-spacing = "0"
+color = "$heading"
+
+[elements.h1]
+size = "1.9em"
+margin = ["2.4rem", "1.1rem"]
+letter-spacing = "-0.015em"
+
+[elements.h2]
+size = "1.5em"
+margin = ["2.1rem", "0.9rem"]
+letter-spacing = "-0.01em"
+
+[elements.h3]
+size = "1.25em"
+margin = ["1.8rem", "0.7rem"]
+
+[elements.h4]
+size = "1.08em"
+margin = ["1.5rem", "0.55rem"]
+
+[elements.h5]
+size = "0.98em"
+margin = ["1.35rem", "0.5rem"]
+color = "$muted"
+
+[elements.h6]
+size = "0.88em"
+margin = ["1.25rem", "0.45rem"]
+color = "$muted"
+
+# Bold = terracotta, italic = slate blue (the italic ink itself is theme.css,
+# because [elements.strong] only carries one colour and em carries none).
+[elements.strong]
+color = "$accent"
+weight = 700
+
+[elements.link]
+color = "$link"
+underline = "always"
+
+[elements.blockquote]
+style = "bar"
+bar-width = "2px"
+bar-color = "$border"
+bg = "$surface"
+color = "$text"
+italic = false
+indent = "1.25rem"
+
+[elements.code-block]
+style = "card"
+bg = "$code-bg"
+color = "$muted"
+border = "transparent"
+radius = "8px"
+font-size = "0.86em"
+indent = "0"
+
+[elements.inline-code]
+bg = "$inline-code-bg"
+color = "$accent"
+border = "transparent"
+radius = "4px"
+
+[elements.table]
+style = "grid"
+border = "$border"
+header-bg = "$surface"
+header-transform = "none"
+stripe = "$surface"
+
+[elements.hr]
+color = "$border"
+thickness = "1px"
+
+[elements.list]
+bullet = "disc"
+marker-color = "$muted"
+
+# ============================================================================
+# [chrome] — the window around the page
+# ============================================================================
+
+[chrome]
+surface-radius = "8px"
+tree-selected-radius = "6px"
+
+[chrome.light]
+sidebar-bg = "hsl(34, 34%, 90%)"
+page-bg = "hsl(35, 36%, 96%)"
+text = "hsl(31, 23%, 50%)"
+text-muted = "hsl(35, 28%, 40%)"
+text-faint = "hsl(34, 29%, 60%)"
+divider = "hsl(37, 38%, 83%)"
+divider-width = "1px"
+border = "hsl(37, 38%, 83%)"
+accent = "hsl(4, 72%, 55%)"
+hover-bg = "hsl(35, 37%, 92%)"
+active-bg = "hsl(35, 37%, 92%)"
+panel-bg = "hsl(36, 38%, 98%)"
+panel-border = "hsl(37, 38%, 83%)"
+tree-fg = "hsl(31, 45%, 24%)"
+tree-dir-fg = "hsl(35, 28%, 40%)"
+tree-icon = "hsl(34, 29%, 60%)"
+tree-selected-bg = "hsl(35, 37%, 92%)"
+tree-selected-fg = "hsl(33, 54%, 17%)"
+
+[chrome.dark]
+sidebar-bg = "hsl(29, 16%, 13%)"
+page-bg = "hsl(30, 19%, 15%)"
+text = "hsl(34, 31%, 68%)"
+text-muted = "hsl(35, 27%, 55%)"
+text-faint = "hsl(34, 24%, 46%)"
+divider = "hsl(28, 22%, 19%)"
+divider-width = "1px"
+border = "hsl(28, 22%, 19%)"
+accent = "hsl(4, 91%, 67%)"
+hover-bg = "hsl(30, 17%, 14%)"
+active-bg = "hsl(30, 17%, 14%)"
+panel-bg = "hsl(30, 17%, 14%)"
+panel-border = "hsl(28, 22%, 19%)"
+tree-fg = "hsl(34, 39%, 74%)"
+tree-dir-fg = "hsl(35, 27%, 55%)"
+tree-icon = "hsl(34, 24%, 46%)"
+tree-selected-bg = "hsl(30, 17%, 14%)"
+tree-selected-fg = "hsl(32, 48%, 85%)"
+
+# ============================================================================
+# [[fonts]] — four families, all bundled, none fetched from the network
+# ============================================================================
+
+[[fonts]]
+family = "Inter"
+src = "fonts/InterVar.woff2"
+weight = 400
+style = "normal"
+
+[[fonts]]
+family = "Inter"
+src = "fonts/InterVar.woff2"
+weight = 450
+style = "normal"
+
+[[fonts]]
+family = "Inter"
+src = "fonts/InterVar.woff2"
+weight = 700
+style = "normal"
+
+[[fonts]]
+family = "Inter"
+src = "fonts/InterVar-Italic.woff2"
+weight = 400
+style = "italic"
+
+[[fonts]]
+family = "Inter"
+src = "fonts/InterVar-Italic.woff2"
+weight = 700
+style = "italic"
+
+[[fonts]]
+family = "HarmonyOS Sans SC"
+src = "fonts/HarmonyOS-Sans-SC-Regular.woff2"
+weight = 400
+style = "normal"
+
+[[fonts]]
+family = "HarmonyOS Sans SC"
+src = "fonts/HarmonyOS-Sans-SC-Bold.woff2"
+weight = 700
+style = "normal"
+
+[[fonts]]
+family = "Maple Mono NF CN"
+src = "fonts/MapleMono-NF-CN-Regular.woff2"
+weight = 400
+style = "normal"
+
+[[fonts]]
+family = "Maple Mono NF CN"
+src = "fonts/MapleMono-NF-CN-Bold.woff2"
+weight = 700
+style = "normal"
+
+[[fonts]]
+family = "Maple Mono NF CN"
+src = "fonts/MapleMono-NF-CN-Italic.woff2"
+weight = 400
+style = "italic"
+
+[[fonts]]
+family = "Cascadia Code"
+src = "fonts/CascadiaCode.woff2"
+weight = 400
+style = "normal"
+
+# ============================================================================
+# [syntax] — TextMate themes built from Primary's own code palette
+# ============================================================================
+
+[syntax]
+light = "syntax/primary-light.json"
+dark = "syntax/primary-dark.json"
+
+# ============================================================================
+# [variants] — Primary's optional paper texture
+# ============================================================================
+
+[variants.paper]
+label = "Paper"
+default = "plain"
+
+[variants.paper.choices.plain]
+label = "Plain"
+swatch = "hsl(35, 36%, 96%)"
+
+[variants.paper.choices.dots]
+label = "Dots"
+swatch = "radial-gradient(circle, hsl(34, 29%, 60%) 1px, transparent 1px)"
+
+[variants.paper.choices.dots.vars]
+paper-dots = "color-mix(in srgb, $text 15%, transparent)"
+
+[variants.paper.choices.grid]
+label = "Grid"
+swatch = "linear-gradient(to left, hsl(34, 29%, 60%) 1px, transparent 1px), linear-gradient(to top, hsl(34, 29%, 60%) 1px, transparent 1px)"
+
+[variants.paper.choices.grid.vars]
+paper-grid = "color-mix(in srgb, $text 6%, transparent)"
+
+

@@ -1,0 +1,6 @@
+# Text stays LF in the repository so the theme behaves the same on macOS and
+# Linux; binaries are kept untouched.
+* text=auto eol=lf
+*.woff2 binary
+*.webp binary
+*.png binary
