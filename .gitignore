@@ -23,3 +23,6 @@ docs/manual-*.png
 docs/variant*.png
 docs/settings-*.png
 docs/crop-*.png
+
+# release artefacts built by dev/pack-release.ps1
+dist/

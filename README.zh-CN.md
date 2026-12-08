@@ -45,6 +45,12 @@ Typora 2 完全不读 Typora 1 的 `.css` 主题（官方说法：拷进 Themes 
 
 ## 安装
 
+**最快的方式：** 从 [releases 页面](https://github.com/tangolee/primary-typoraV2-theme/releases/latest) 下载
+`primary-0.1.0.typora-theme` 后直接打开——Typora 会先询问再装进 Themes 目录，然后问你要不要启用。
+这个包就是整个 `primary/` 文件夹，字体也在里面。
+
+**从仓库获取：**
+
 ```bash
 git clone https://github.com/tangolee/primary-typoraV2-theme.git
 # 然后把 primary/ 目录拷进（或软链到）Typora 的 Themes 目录
