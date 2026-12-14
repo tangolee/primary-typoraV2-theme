@@ -231,10 +231,25 @@
    background, so a card never looks pasted on in either appearance.
    =========================================================================== */
 
+/* The card *is* the body field; the title band is the only tinted row.
+
+   It used to be the other way round — the card carried the hue mix and each
+   body block was painted over it — and that broke in the editor: Typora 2
+   wraps a card's body in `.ty-virtual-run`, which is `contain: strict;
+   overflow: hidden`, so the negative margins that were meant to bleed a block
+   out to the card's padding edge were clipped instead. The body then stopped
+   short of the right edge and the card's own tint showed as a strip down the
+   side.
+
+   Painting the field on the card removes the whole class of problem: no child
+   has to bleed, no wrapper can clip anything, and the card's radius and
+   padding do their job. The title band still bleeds, because it is a direct
+   child and never sits in a virtual run. */
 :is(.ty-document, .typora-export) .md-alert {
   border: none;
   border-radius: 8px;
   overflow: hidden;
+  background-color: var(--theme-callout-body);
   box-shadow: var(--theme-callout-outline), var(--theme-callout-shadow);
 }
 
@@ -243,7 +258,7 @@
 :is(.ty-document, .typora-export) .md-alert-important,
 :is(.ty-document, .typora-export) .md-alert-warning,
 :is(.ty-document, .typora-export) .md-alert-caution {
-  background-color: color-mix(in srgb, var(--alert-hue) var(--theme-callout-tint), var(--theme-bg));
+  --alert-band: color-mix(in srgb, var(--alert-hue) var(--theme-callout-tint), var(--theme-bg));
 }
 
 :is(.ty-document, .typora-export) .md-alert-note { --alert-hue: var(--theme-alert-note); }
@@ -269,7 +284,7 @@
 :is(.ty-document, .typora-export) .md-alert > .md-alert-title {
   font-weight: 650;
   color: var(--theme-heading);
-  background-color: color-mix(in srgb, var(--alert-hue) var(--theme-callout-tint), var(--theme-bg));
+  background-color: var(--alert-band, transparent);
   box-shadow: var(--theme-callout-title-shadow);
   margin: -13px -20px 0;
   padding: 13px 20px 0;
@@ -287,31 +302,19 @@
   fill: var(--alert-hue, currentColor);
 }
 
-/* Body — everything under the title sits on the calmer tint. */
-:is(.ty-document, .typora-export) .md-alert > .md-alert-title ~ * {
-  background-color: var(--theme-callout-body);
-  margin-inline: -20px;
-  padding-inline: 20px;
-}
-
 /* The block right under the title must not carry the paragraph spacing.
 
    `paragraph-spacing` is a *margin*, and the alert's own padding is already
    the gap between the two halves. Left alone, the body's 0.85rem top margin
-   opens a strip that belongs to neither row: the title's tint stops at the
-   title's box, the body's tint starts a margin further down, and the strip in
-   between shows the card's own colour. The card then reads as three bands —
-   title, an empty band, body — which looks like a card painted half way.
-   Measured on the demo document: title bottom 591.2, body top 620.0. */
-:is(.ty-document, .typora-export) .md-alert > .md-alert-title + * {
-  margin-top: 0;
-}
+   opens a band that belongs to neither row: the title's tint stops at the
+   title's box, the body text starts a margin further down, and the gap between
+   them is an unpainted strip that reads as a card painted half way.
 
-/* The last row keeps the card's bottom padding as its own, so the tint runs to
-   the rounded corner instead of stopping short of it. */
-:is(.ty-document, .typora-export) .md-alert > .md-alert-title ~ *:last-child {
-  margin-bottom: -15px;
-  padding-bottom: 15px;
+   The rule names both shapes on purpose: `.md-p` directly, and the virtual run
+   the editor wraps it in, whose own margin is what has to go. */
+:is(.ty-document, .typora-export) .md-alert > .md-alert-title + *,
+:is(.ty-document, .typora-export) .md-alert > .md-alert-title + .ty-virtual-run > .md-block:first-child {
+  margin-top: 0;
 }
 
 /* Exported title text.
