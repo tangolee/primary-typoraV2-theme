@@ -46,7 +46,7 @@ Typora 2 完全不读 Typora 1 的 `.css` 主题（官方说法：拷进 Themes 
 ## 安装
 
 **最快的方式：** 从 [releases 页面](https://github.com/tangolee/primary-typoraV2-theme/releases/latest) 下载
-`primary-0.1.1.typora-theme` 后直接打开——Typora 会先询问再装进 Themes 目录，然后问你要不要启用。
+`primary-0.1.2.typora-theme` 后直接打开——Typora 会先询问再装进 Themes 目录，然后问你要不要启用。
 这个包就是整个 `primary/` 文件夹，字体也在里面。
 
 **从仓库获取：**
@@ -125,13 +125,24 @@ Primary 的可选点阵／格线纸做成了一个 **变体**：设置 ▸ 视�
   推出来的每一个 `--theme-*` / `--color-*` 变量，加上真实 DOM 与它的类名；再把那个页面交给无头 Chrome 渲染。
   窗口截图做不了这件事：它会拍进挡在前面的窗口、任务栏，以及文档当时恰好停在的滚动位置。
 
-  下面两件事是这么查出来的，你自己导出 HTML 时会碰到：
+## 对过哪些 Typora 2 版本
 
-  - **导出的 `<main>` 没有 `ty-document` 类。** `theme.css` 的每一条规则都以 `.ty-document` 为前缀，而导出的 DOM
-    里没有这个类 —— 所以**在纯 HTML 导出里主题的装饰是失效的**：callout 卡片、胶囊标签、键帽、纸张纹理全部回落成
-    Typora 默认样式。导出页仍然带着全部变量，所以这是缺一个祖先类，不是缺主题。
-  - **导出页没有隐藏 `.md-html-block-inner`。** 编辑器的样式表里有 `.md-html-block-inner { display: none }`，
-    导出页没有这条规则，于是每个裸 HTML 块都会在渲染结果下面再打印一份转义后的源码。
+| Typora 2 | 对主题有影响的变化 | 对应主题版本 |
+| --- | --- | --- |
+| `2.0.0-beta4+3ea25aa3` | 本移植最初对齐的版本 | 0.1.0 – 0.1.1 |
+| `2.0.0-beta5+c8cbe0d4` | 主题格式没变（仍是 `theme-1.json`，仍是那 7 个内建主题）；导出侧行为重新实测，见下 | 0.1.2 |
+
+导出器有三处必须知道，否则主题在编辑器里好看、导出成 HTML/PDF 就散架：
+
+- **导出页的 `<main>` 不带 `ty-document` 类。** 它写的是 `<body class="typora-export">` +
+  `<main class="typora-export-content">`，块直接挂在里面。所以 `theme.css` 把每一条文档规则的作用域写成
+  `:is(.ty-document, .typora-export)`——只写 `.ty-document` 的话，导出的 HTML 与 PDF 里所有装饰全失效：
+  callout 卡片、胶囊标签、键帽、纸张纹理一概没有。
+- **导出器会把所有 `data-*` 属性清掉**，而编辑器的净化器保留 `data-callout`。所以裸 HTML 写的 callout
+  必须同时把类型写成 class（`class="callout callout-info"`），否则导出后一律是灰绿色。
+- **有两块布局只存在于编辑器的样式表里**：目录（每个条目是块级，而不是一串行内 span）和裸 HTML 块
+  （转义后的源码会打印在渲染结果下面，因为导出页没有 `.md-html-block-inner { display: none }`）。
+  `theme.css` 把这两处补上了，且只在 `.typora-export` 下生效，所以用 Primary 导出 PDF 和编辑器里看到的一致。
 
 ## 目录结构
 

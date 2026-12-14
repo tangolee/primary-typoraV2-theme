@@ -23,13 +23,23 @@
      07 · Code fences              the language badge, neutral strong/em
      08 · Task lists               struck-through done rows
      09 · Paper texture            dots or grid, chosen in Settings ▸ View
+     10 · Export parity            the two places the exporter needs a hand
+     11 · Application chrome       the window's font, and its scrollbars
 
    Rules of the house (Typora 2 asks for these):
      · Decorate, don't re-layout — no sizes, margins or padding that would
        move a block, no sibling/position selectors across blocks.
-     · Select by class: .ty-document, .md-p, .md-h1…, .md-blockquote,
-       .md-fences, .md-table, .md-list-item, .md-alert, .md-toc.
+     · Select by class: .md-p, .md-h1…, .md-blockquote, .md-fences, .md-table,
+       .md-list-item, .md-alert, .md-toc — always under the document root below.
      · Stay inside the theme folder: no @import, no remote url().
+
+   The root is :is(.ty-document, .typora-export), and the second half is not
+   decoration. The editor wraps the document in `.ty-document`; the HTML/PDF
+   exporter does not — it writes <body class="typora-export"> and
+   <main class="typora-export-content">, with the blocks straight inside and no
+   `ty-document` anywhere. Scoping to `.ty-document` alone therefore styles the
+   editor and silently loses every card, pill, key cap and the paper texture in
+   an export. Measured against Typora 2.0.0-beta5's exporter; keep both.
    =========================================================================== */
 
 /* ===========================================================================
@@ -45,7 +55,7 @@
    is inked here. Bold+italic goes near-black, as in the Obsidian original.
    =========================================================================== */
 
-.ty-document {
+:is(.ty-document, .typora-export) {
   font-feature-settings: "calt" 1, "case" 0, "ccmp" 1, "ss03" 1,
                          "cv01" 1, "cv05" 1, "cv06" 1, "cv08" 0,
                          "cv11" 1, "cv12" 0, "cv13" 0;
@@ -55,27 +65,27 @@
   word-wrap: break-word;
 }
 
-.ty-document em {
+:is(.ty-document, .typora-export) em {
   font-style: italic;
   font-weight: 450;
   color: var(--theme-italic-ink);
 }
 
-.ty-document strong em,
-.ty-document em strong {
+:is(.ty-document, .typora-export) strong em,
+:is(.ty-document, .typora-export) em strong {
   color: var(--theme-heading);
   font-style: italic;
   font-weight: 700;
 }
 
-.ty-document del {
+:is(.ty-document, .typora-export) del {
   text-decoration-color: var(--theme-del);
 }
 
 /* `==highlight==` — Primary ships four tints: plain, +bold, +italic, +both.
    The base tint comes from [vars] highlight; the paired tints need a class
    context, so they are set here. */
-.ty-document mark {
+:is(.ty-document, .typora-export) mark {
   padding: 0.06em 0.3em;
   border-radius: 3px;
   color: inherit;
@@ -83,27 +93,27 @@
   -webkit-box-decoration-break: clone;
 }
 
-.ty-document strong mark,
-.ty-document mark strong {
+:is(.ty-document, .typora-export) strong mark,
+:is(.ty-document, .typora-export) mark strong {
   background-color: hsla(350, 84%, 63%, 0.2);
   color: var(--theme-heading);
 }
 
-.ty-document em mark,
-.ty-document mark em {
+:is(.ty-document, .typora-export) em mark,
+:is(.ty-document, .typora-export) mark em {
   background-color: hsla(186, 64%, 46%, 0.2);
   color: inherit;
 }
 
-.ty-document strong em mark,
-.ty-document em strong mark {
+:is(.ty-document, .typora-export) strong em mark,
+:is(.ty-document, .typora-export) em strong mark {
   background-color: hsla(236, 100%, 72%, 0.2);
   color: var(--theme-heading);
 }
 
 /* Markdown's own syntax characters (`**`, `#`, backticks) — [vars]
    syntax-marker covers them, this is the faint fallback for comments. */
-.ty-document .md-comment {
+:is(.ty-document, .typora-export) .md-comment {
   color: var(--theme-muted);
   opacity: 0.65;
 }
@@ -116,7 +126,7 @@
    of a border so the cap keeps its height inside a line of text.
    =========================================================================== */
 
-.ty-document kbd {
+:is(.ty-document, .typora-export) kbd {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.82em;
   color: var(--theme-kbd-ink);
@@ -150,15 +160,15 @@
    colour only, so the ochre is set here. It is deliberately the *weakest*
    colour rule of the three: the pill rules below and the table-of-contents
    rules in section 06 both outrank it and are declared after it. */
-.ty-document a[href^="#"] {
+:is(.ty-document, .typora-export) a[href^="#"] {
   color: var(--theme-anchor-ink);
 }
 
-.ty-document a[href="#tag"],
-.ty-document a[href="#tag-1"],
-.ty-document a[href="#tag-2"],
-.ty-document a[href="#tag-3"],
-.ty-document .tag {
+:is(.ty-document, .typora-export) a[href="#tag"],
+:is(.ty-document, .typora-export) a[href="#tag-1"],
+:is(.ty-document, .typora-export) a[href="#tag-2"],
+:is(.ty-document, .typora-export) a[href="#tag-3"],
+:is(.ty-document, .typora-export) .tag {
   display: inline-block;
   font-size: 0.86em;
   font-weight: 500;
@@ -176,33 +186,33 @@
   transition: color 0.12s ease, box-shadow 0.12s ease;
 }
 
-.ty-document a[href="#tag"]:hover,
-.ty-document a[href="#tag-1"]:hover,
-.ty-document a[href="#tag-2"]:hover,
-.ty-document a[href="#tag-3"]:hover,
-.ty-document .tag:hover {
+:is(.ty-document, .typora-export) a[href="#tag"]:hover,
+:is(.ty-document, .typora-export) a[href="#tag-1"]:hover,
+:is(.ty-document, .typora-export) a[href="#tag-2"]:hover,
+:is(.ty-document, .typora-export) a[href="#tag-3"]:hover,
+:is(.ty-document, .typora-export) .tag:hover {
   box-shadow: inset 0 -0.1em 0 0 rgba(0, 0, 0, 0.08),
               inset 0 0 0 1px var(--theme-tag-border-hover),
               0 0 0 3px rgba(0, 0, 0, 0.03);
   text-decoration: none;
 }
 
-.ty-document a[href="#tag-1"],
-.ty-document .tag-1 {
+:is(.ty-document, .typora-export) a[href="#tag-1"],
+:is(.ty-document, .typora-export) .tag-1 {
   color: var(--theme-pill1-ink);
   background: var(--theme-pill1-bg);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 
-.ty-document a[href="#tag-2"],
-.ty-document .tag-2 {
+:is(.ty-document, .typora-export) a[href="#tag-2"],
+:is(.ty-document, .typora-export) .tag-2 {
   color: var(--theme-pill2-ink);
   background: var(--theme-pill2-bg);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 
-.ty-document a[href="#tag-3"],
-.ty-document .tag-3 {
+:is(.ty-document, .typora-export) a[href="#tag-3"],
+:is(.ty-document, .typora-export) .tag-3 {
   color: var(--theme-pill3-ink);
   background: var(--theme-pill3-bg);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
@@ -221,26 +231,26 @@
    background, so a card never looks pasted on in either appearance.
    =========================================================================== */
 
-.ty-document .md-alert {
+:is(.ty-document, .typora-export) .md-alert {
   border: none;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: var(--theme-callout-outline), var(--theme-callout-shadow);
 }
 
-.ty-document .md-alert-note,
-.ty-document .md-alert-tip,
-.ty-document .md-alert-important,
-.ty-document .md-alert-warning,
-.ty-document .md-alert-caution {
+:is(.ty-document, .typora-export) .md-alert-note,
+:is(.ty-document, .typora-export) .md-alert-tip,
+:is(.ty-document, .typora-export) .md-alert-important,
+:is(.ty-document, .typora-export) .md-alert-warning,
+:is(.ty-document, .typora-export) .md-alert-caution {
   background-color: color-mix(in srgb, var(--alert-hue) var(--theme-callout-tint), var(--theme-bg));
 }
 
-.ty-document .md-alert-note { --alert-hue: var(--theme-alert-note); }
-.ty-document .md-alert-tip { --alert-hue: var(--theme-alert-tip); }
-.ty-document .md-alert-important { --alert-hue: var(--theme-alert-important); }
-.ty-document .md-alert-warning { --alert-hue: var(--theme-alert-warning); }
-.ty-document .md-alert-caution { --alert-hue: var(--theme-alert-caution); }
+:is(.ty-document, .typora-export) .md-alert-note { --alert-hue: var(--theme-alert-note); }
+:is(.ty-document, .typora-export) .md-alert-tip { --alert-hue: var(--theme-alert-tip); }
+:is(.ty-document, .typora-export) .md-alert-important { --alert-hue: var(--theme-alert-important); }
+:is(.ty-document, .typora-export) .md-alert-warning { --alert-hue: var(--theme-alert-warning); }
+:is(.ty-document, .typora-export) .md-alert-caution { --alert-hue: var(--theme-alert-caution); }
 
 /* Title row — it is the card's heading, so it takes heading ink.
 
@@ -256,7 +266,7 @@
    each side — which reads as a misaligned box rather than as a card with a
    tinted body. The negative margins cancel the padding exactly; the padding
    itself stays, so the *text* does not move. */
-.ty-document .md-alert > .md-alert-title {
+:is(.ty-document, .typora-export) .md-alert > .md-alert-title {
   font-weight: 650;
   color: var(--theme-heading);
   background-color: color-mix(in srgb, var(--alert-hue) var(--theme-callout-tint), var(--theme-bg));
@@ -265,28 +275,41 @@
   padding: 13px 20px 0;
 }
 
-.ty-document .md-alert .md-alert-text {
+:is(.ty-document, .typora-export) .md-alert .md-alert-text {
   font-size: 1em;
   font-weight: 650;
   color: var(--theme-heading);
   text-transform: none;
 }
 
-.ty-document .md-alert-text-container svg,
-.ty-document .md-alert-text svg {
+:is(.ty-document, .typora-export) .md-alert-text-container svg,
+:is(.ty-document, .typora-export) .md-alert-text svg {
   fill: var(--alert-hue, currentColor);
 }
 
 /* Body — everything under the title sits on the calmer tint. */
-.ty-document .md-alert > .md-alert-title ~ * {
+:is(.ty-document, .typora-export) .md-alert > .md-alert-title ~ * {
   background-color: var(--theme-callout-body);
   margin-inline: -20px;
   padding-inline: 20px;
 }
 
+/* The block right under the title must not carry the paragraph spacing.
+
+   `paragraph-spacing` is a *margin*, and the alert's own padding is already
+   the gap between the two halves. Left alone, the body's 0.85rem top margin
+   opens a strip that belongs to neither row: the title's tint stops at the
+   title's box, the body's tint starts a margin further down, and the strip in
+   between shows the card's own colour. The card then reads as three bands —
+   title, an empty band, body — which looks like a card painted half way.
+   Measured on the demo document: title bottom 591.2, body top 620.0. */
+:is(.ty-document, .typora-export) .md-alert > .md-alert-title + * {
+  margin-top: 0;
+}
+
 /* The last row keeps the card's bottom padding as its own, so the tint runs to
    the rounded corner instead of stopping short of it. */
-.ty-document .md-alert > .md-alert-title ~ *:last-child {
+:is(.ty-document, .typora-export) .md-alert > .md-alert-title ~ *:last-child {
   margin-bottom: -15px;
   padding-bottom: 15px;
 }
@@ -295,15 +318,18 @@
 
    Typora's own stylesheet writes the title as
    `.md-alert-text-container::after { content: attr(data-text) }`, and the
-   editor's DOM carries `data-text="note"` on that span. The exporter does not:
-   its clean-up pass removes *every* attribute whose name starts with `data-`,
-   so in exported HTML and PDF the title renders as an empty string and the
-   card shows a lone icon. `aria-label` on the title element is not stripped,
-   so it is used as the fallback.
+   editor's DOM carries `data-text="note"` on that span. The exported page has
+   no `data-text` — the span arrives as
+   `<span class="md-alert-text-container" aria-hidden="true">` — so without a
+   fallback the title renders as an empty string and the card shows a lone icon.
+   `<div class="md-alert-title …" aria-label="Note">` is what the exporter does
+   write, so `aria-label` is the fallback.
 
    The `:has()` guard is what keeps this from printing the title twice in the
-   editor, where `data-text` is present and the host rule already renders it. */
-.ty-document .md-alert-title:not(:has(.md-alert-text-container[data-text]))::after {
+   editor, where `data-text` is present and the host rule already renders it.
+   Verified against 2.0.0-beta5's exporter: the guard matches the editor, and
+   the export has neither `data-text` nor a title of its own. */
+:is(.ty-document, .typora-export) .md-alert-title:not(:has(.md-alert-text-container[data-text]))::after {
   content: attr(aria-label);
   margin-inline-start: 0.45em;
 }
@@ -315,13 +341,16 @@
    editor keeps `data-callout` — its sanitiser only drops six `data-*` names
    (`data-cid`, `data-key`, `data-f`, `data-size`, `data-editor-chrome`,
    `mdtype`) — so `data-callout` alone styles the card live. The exporter is
-   blunter: its clean-up pass removes *every* attribute starting with `data-`,
-   so an exported HTML/PDF file loses the hue and every card falls back to the
-   grey-green default. `class` survives both passes, so writing the type as a
-   class as well is what makes the colour reach the export.
+   blunter: its clean-up pass removes *every* attribute starting with `data-`
+   (re-checked on 2.0.0-beta5: the exported card is
+   `<div class="callout callout-info">`, no `data-callout` anywhere on an
+   element), so an exported HTML/PDF file loses the hue and every card falls
+   back to the grey-green default unless the type is written as a class too.
+   `class` survives both passes, so the class is what makes the colour reach
+   the export.
 
    The two hooks never disagree: they are the same table, written twice. */
-.ty-document .callout {
+:is(.ty-document, .typora-export) .callout {
   --callout-color: rgb(182 196 182);
   margin: 1.25rem 0;
   background-color: color-mix(in srgb, var(--callout-color) var(--theme-callout-tint), var(--theme-bg));
@@ -330,13 +359,13 @@
   box-shadow: var(--theme-callout-outline), var(--theme-callout-shadow);
 }
 
-.ty-document .callout-title {
+:is(.ty-document, .typora-export) .callout-title {
   padding: 0.68rem 1.15rem;
   font-weight: 650;
   color: var(--theme-heading);
 }
 
-.ty-document .callout-title::before {
+:is(.ty-document, .typora-export) .callout-title::before {
   content: "";
   display: inline-block;
   width: 0.62em;
@@ -347,38 +376,43 @@
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
-.ty-document .callout-content {
+:is(.ty-document, .typora-export) .callout-content {
   background-color: var(--theme-callout-body);
   padding: 0.7rem 1.15rem 0.95rem;
 }
 
-.ty-document .callout[data-callout="note"], .ty-document .callout-note { --callout-color: rgb(200 175 155); }
-.ty-document .callout[data-callout="abstract"], .ty-document .callout-abstract,
-.ty-document .callout[data-callout="summary"], .ty-document .callout-summary,
-.ty-document .callout[data-callout="tldr"], .ty-document .callout-tldr { --callout-color: rgb(34 152 225); }
-.ty-document .callout[data-callout="info"], .ty-document .callout-info { --callout-color: rgb(71 162 187); }
-.ty-document .callout[data-callout="todo"], .ty-document .callout-todo { --callout-color: rgb(58 173 252); }
-.ty-document .callout[data-callout="tip"], .ty-document .callout-tip,
-.ty-document .callout[data-callout="hint"], .ty-document .callout-hint { --callout-color: rgb(70 206 185); }
-.ty-document .callout[data-callout="important"], .ty-document .callout-important { --callout-color: rgb(246 113 118); }
-.ty-document .callout[data-callout="success"], .ty-document .callout-success,
-.ty-document .callout[data-callout="check"], .ty-document .callout-check,
-.ty-document .callout[data-callout="done"], .ty-document .callout-done { --callout-color: rgb(87 200 83); }
-.ty-document .callout[data-callout="question"], .ty-document .callout-question,
-.ty-document .callout[data-callout="help"], .ty-document .callout-help,
-.ty-document .callout[data-callout="faq"], .ty-document .callout-faq { --callout-color: rgb(130 190 235); }
-.ty-document .callout[data-callout="warning"], .ty-document .callout-warning,
-.ty-document .callout[data-callout="caution"], .ty-document .callout-caution,
-.ty-document .callout[data-callout="attention"], .ty-document .callout-attention { --callout-color: rgb(255 161 32); }
-.ty-document .callout[data-callout="failure"], .ty-document .callout-failure,
-.ty-document .callout[data-callout="fail"], .ty-document .callout-fail,
-.ty-document .callout[data-callout="missing"], .ty-document .callout-missing { --callout-color: rgb(226 72 86); }
-.ty-document .callout[data-callout="danger"], .ty-document .callout-danger,
-.ty-document .callout[data-callout="error"], .ty-document .callout-error { --callout-color: rgb(226 72 86); }
-.ty-document .callout[data-callout="bug"], .ty-document .callout-bug { --callout-color: rgb(153 93 133); }
-.ty-document .callout[data-callout="example"], .ty-document .callout-example { --callout-color: rgb(216 141 130); }
-.ty-document .callout[data-callout="quote"], .ty-document .callout-quote,
-.ty-document .callout[data-callout="cite"], .ty-document .callout-cite { --callout-color: rgb(173 214 171); }
+/* Same reason as the alert body above: the container already pads itself, so
+   the first and last blocks inside it should not add paragraph spacing. */
+:is(.ty-document, .typora-export) .callout-content > :first-child { margin-top: 0; }
+:is(.ty-document, .typora-export) .callout-content > :last-child { margin-bottom: 0; }
+
+:is(.ty-document, .typora-export) .callout[data-callout="note"], :is(.ty-document, .typora-export) .callout-note { --callout-color: rgb(200 175 155); }
+:is(.ty-document, .typora-export) .callout[data-callout="abstract"], :is(.ty-document, .typora-export) .callout-abstract,
+:is(.ty-document, .typora-export) .callout[data-callout="summary"], :is(.ty-document, .typora-export) .callout-summary,
+:is(.ty-document, .typora-export) .callout[data-callout="tldr"], :is(.ty-document, .typora-export) .callout-tldr { --callout-color: rgb(34 152 225); }
+:is(.ty-document, .typora-export) .callout[data-callout="info"], :is(.ty-document, .typora-export) .callout-info { --callout-color: rgb(71 162 187); }
+:is(.ty-document, .typora-export) .callout[data-callout="todo"], :is(.ty-document, .typora-export) .callout-todo { --callout-color: rgb(58 173 252); }
+:is(.ty-document, .typora-export) .callout[data-callout="tip"], :is(.ty-document, .typora-export) .callout-tip,
+:is(.ty-document, .typora-export) .callout[data-callout="hint"], :is(.ty-document, .typora-export) .callout-hint { --callout-color: rgb(70 206 185); }
+:is(.ty-document, .typora-export) .callout[data-callout="important"], :is(.ty-document, .typora-export) .callout-important { --callout-color: rgb(246 113 118); }
+:is(.ty-document, .typora-export) .callout[data-callout="success"], :is(.ty-document, .typora-export) .callout-success,
+:is(.ty-document, .typora-export) .callout[data-callout="check"], :is(.ty-document, .typora-export) .callout-check,
+:is(.ty-document, .typora-export) .callout[data-callout="done"], :is(.ty-document, .typora-export) .callout-done { --callout-color: rgb(87 200 83); }
+:is(.ty-document, .typora-export) .callout[data-callout="question"], :is(.ty-document, .typora-export) .callout-question,
+:is(.ty-document, .typora-export) .callout[data-callout="help"], :is(.ty-document, .typora-export) .callout-help,
+:is(.ty-document, .typora-export) .callout[data-callout="faq"], :is(.ty-document, .typora-export) .callout-faq { --callout-color: rgb(130 190 235); }
+:is(.ty-document, .typora-export) .callout[data-callout="warning"], :is(.ty-document, .typora-export) .callout-warning,
+:is(.ty-document, .typora-export) .callout[data-callout="caution"], :is(.ty-document, .typora-export) .callout-caution,
+:is(.ty-document, .typora-export) .callout[data-callout="attention"], :is(.ty-document, .typora-export) .callout-attention { --callout-color: rgb(255 161 32); }
+:is(.ty-document, .typora-export) .callout[data-callout="failure"], :is(.ty-document, .typora-export) .callout-failure,
+:is(.ty-document, .typora-export) .callout[data-callout="fail"], :is(.ty-document, .typora-export) .callout-fail,
+:is(.ty-document, .typora-export) .callout[data-callout="missing"], :is(.ty-document, .typora-export) .callout-missing { --callout-color: rgb(226 72 86); }
+:is(.ty-document, .typora-export) .callout[data-callout="danger"], :is(.ty-document, .typora-export) .callout-danger,
+:is(.ty-document, .typora-export) .callout[data-callout="error"], :is(.ty-document, .typora-export) .callout-error { --callout-color: rgb(226 72 86); }
+:is(.ty-document, .typora-export) .callout[data-callout="bug"], :is(.ty-document, .typora-export) .callout-bug { --callout-color: rgb(153 93 133); }
+:is(.ty-document, .typora-export) .callout[data-callout="example"], :is(.ty-document, .typora-export) .callout-example { --callout-color: rgb(216 141 130); }
+:is(.ty-document, .typora-export) .callout[data-callout="quote"], :is(.ty-document, .typora-export) .callout-quote,
+:is(.ty-document, .typora-export) .callout[data-callout="cite"], :is(.ty-document, .typora-export) .callout-cite { --callout-color: rgb(173 214 171); }
 
 /* ===========================================================================
    05 · LISTS
@@ -386,34 +420,39 @@
    The bullet shape and its ink come from [elements.list]; Primary also steps
    the ink down through the levels — grey, then terracotta, then slate. Nest
    from the outside in: a bullet only ever sits on .md-list-item::after.
+
+   The editor nests `.md-list-ul` / `.md-list-ol`, the exporter writes a plain
+   `.md-list` on every level (`md-list md-list-task md-list-tight`), so both
+   names are accepted at each depth. `:is()` takes one argument's specificity,
+   so this stays 0-1-0 per level and does not outrank anything.
    =========================================================================== */
 
-.ty-document .md-list-ul .md-list-ul > .md-list-item::after {
+:is(.ty-document, .typora-export) :is(.md-list-ul, .md-list) :is(.md-list-ul, .md-list) > .md-list-item::after {
   color: var(--theme-accent);
 }
 
-.ty-document .md-list-ul .md-list-ul .md-list-ul > .md-list-item::after {
+:is(.ty-document, .typora-export) :is(.md-list-ul, .md-list) :is(.md-list-ul, .md-list) :is(.md-list-ul, .md-list) > .md-list-item::after {
   color: var(--theme-italic-ink);
 }
 
-.ty-document .md-list-ol > .md-list-item::after {
+:is(.ty-document, .typora-export) .md-list-ol > .md-list-item::after {
   font-weight: 550;
 }
 
 /* Emphasis inside a quote keeps its own palette (the same inks, no surprise
    inheritance from the quote's own colour). */
-.ty-document .md-blockquote {
+:is(.ty-document, .typora-export) .md-blockquote {
   box-shadow: var(--theme-quote-shadow);
 }
 
-.ty-document .md-blockquote strong { color: var(--theme-accent); }
-.ty-document .md-blockquote em { color: var(--theme-italic-ink); }
+:is(.ty-document, .typora-export) .md-blockquote strong { color: var(--theme-accent); }
+:is(.ty-document, .typora-export) .md-blockquote em { color: var(--theme-italic-ink); }
 
 /* ===========================================================================
    06 · FOOTNOTES, TOC, FRONT MATTER
    =========================================================================== */
 
-.ty-document .md-footnote {
+:is(.ty-document, .typora-export) .md-footnote {
   font-size: 0.72em;
   color: var(--theme-link);
   background: var(--theme-surface);
@@ -422,14 +461,44 @@
   font-weight: 550;
 }
 
-.ty-document .md-footnote a {
+:is(.ty-document, .typora-export) .md-footnote a {
   color: inherit;
   text-decoration: none;
 }
 
+/* Inline footnotes (`^[note]`, 2.0.0-beta5, off by default) arrive as
+   `<sup class="md-inline_footnote md-footnote">` — the underscore is theirs, and
+   `md-footnote` is already on it, so the chip above covers them. The rule is
+   here only to pin down that the alias stays in step if the second class ever
+   goes away. */
+:is(.ty-document, .typora-export) .md-inline_footnote {
+  font-size: 0.72em;
+  color: var(--theme-link);
+  background: var(--theme-surface);
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+  font-weight: 550;
+}
+
+/* The list of notes at the end of a document. [elements] has no key for it, and
+   without a rule an exported page sets it exactly like body text — the notes
+   read as if they were part of the last section. */
+:is(.ty-document, .typora-export) .footnotes {
+  font-size: 0.88em;
+  color: var(--theme-muted);
+  border-top: 1px solid var(--theme-border);
+  padding-top: 0.8rem;
+  margin-top: 2rem;
+}
+
+:is(.ty-document, .typora-export) .footnotes .md-footnote {
+  background: none;
+  padding: 0;
+}
+
 /* The table-of-contents block is a quiet card, and its rows are document text,
    not links — until you point at one. */
-.ty-document .md-toc {
+:is(.ty-document, .typora-export) .md-toc {
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
   border-radius: 8px;
@@ -437,22 +506,22 @@
   font-size: 0.92rem;
 }
 
-.ty-document .md-toc a[href^="#"],
-.ty-document .md-toc a,
-.ty-document .md-toc-inner {
+:is(.ty-document, .typora-export) .md-toc a[href^="#"],
+:is(.ty-document, .typora-export) .md-toc a,
+:is(.ty-document, .typora-export) .md-toc-inner {
   color: var(--theme-text);
   text-decoration: none;
 }
 
-.ty-document .md-toc a[href^="#"]:hover .md-toc-inner,
-.ty-document .md-toc a:hover .md-toc-inner,
-.ty-document .md-toc-inner:hover {
+:is(.ty-document, .typora-export) .md-toc a[href^="#"]:hover .md-toc-inner,
+:is(.ty-document, .typora-export) .md-toc a:hover .md-toc-inner,
+:is(.ty-document, .typora-export) .md-toc-inner:hover {
   color: var(--theme-link);
   text-decoration: underline;
 }
 
 /* YAML front matter, boxed like the TOC */
-.ty-document .md-meta-block {
+:is(.ty-document, .typora-export) .md-meta-block {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.8em;
   color: var(--theme-muted);
@@ -463,18 +532,18 @@
 }
 
 /* Images sit slightly inside the text column rather than on its edge */
-.ty-document .md-image img,
-.ty-document img {
+:is(.ty-document, .typora-export) .md-image img,
+:is(.ty-document, .typora-export) img {
   border-radius: 3px;
 }
 
 /* Definition lists (Pandoc) */
-.ty-document dl dt {
+:is(.ty-document, .typora-export) dl dt {
   font-weight: 650;
   color: var(--theme-heading);
 }
 
-.ty-document dl dd {
+:is(.ty-document, .typora-export) dl dd {
   margin-left: 1.4em;
   color: var(--theme-muted);
 }
@@ -488,7 +557,7 @@
    fence neutral (they would otherwise pick up the document's red and blue).
    =========================================================================== */
 
-.ty-document .md-fences::after {
+:is(.ty-document, .typora-export) .md-fences::after {
   content: attr(lang);
   position: absolute;
   top: 0.62rem;
@@ -502,13 +571,13 @@
   pointer-events: none;
 }
 
-.ty-document .md-fences:not([lang])::after,
-.ty-document .md-fences[lang=""]::after {
+:is(.ty-document, .typora-export) .md-fences:not([lang])::after,
+:is(.ty-document, .typora-export) .md-fences[lang=""]::after {
   content: "";
 }
 
-.ty-document .md-fences strong,
-.ty-document .md-fences em {
+:is(.ty-document, .typora-export) .md-fences strong,
+:is(.ty-document, .typora-export) .md-fences em {
   color: inherit;
 }
 
@@ -526,43 +595,43 @@
    makes exported HTML and PDF match the editor.
    =========================================================================== */
 
-.ty-document .md-task-list-item {
+:is(.ty-document, .typora-export) .md-task-list-item {
   display: flex;
   align-items: baseline;
   gap: 0.5em;
   list-style: none;
 }
 
-.ty-document .md-task-list-item > .md-p {
+:is(.ty-document, .typora-export) .md-task-list-item > .md-p {
   margin: 0;
   flex: 1;
   min-width: 0;
 }
 
-.ty-document .md-task-list-item:has(> .md-task-list-control:checked) {
+:is(.ty-document, .typora-export) .md-task-list-item:has(> .md-task-list-control:checked) {
   color: var(--theme-muted);
   text-decoration: line-through;
   text-decoration-color: var(--theme-muted);
 }
 
 /* Primary's checkbox: V2 ships the geometry, we only retune the ink. */
-.ty-document .md-task-list-control {
+:is(.ty-document, .typora-export) .md-task-list-control {
   border-color: var(--theme-checkbox-border);
   border-radius: 4px;
   background: var(--theme-checkbox-bg, transparent);
 }
 
-.ty-document .md-task-list-control:hover {
+:is(.ty-document, .typora-export) .md-task-list-control:hover {
   border-color: var(--theme-checkbox-border-hover);
   box-shadow: 0 0 0 3px var(--theme-inset-soft);
 }
 
-.ty-document .md-task-list-control:checked {
+:is(.ty-document, .typora-export) .md-task-list-control:checked {
   border-color: var(--theme-checkbox-checked);
   background: var(--theme-checkbox-checked);
 }
 
-.ty-document .md-task-list-control:checked::after {
+:is(.ty-document, .typora-export) .md-task-list-control:checked::after {
   border-color: var(--theme-checkbox-tick);
 }
 
@@ -586,7 +655,7 @@
        dark    bg 15% L  →  dots 24% L   Δ ≈  9
    =========================================================================== */
 
-.ty-document {
+:is(.ty-document, .typora-export) {
   background-image:
     radial-gradient(circle, var(--theme-paper-dots, transparent) 1px, transparent 1px),
     linear-gradient(to left, var(--theme-paper-grid, transparent) 1px, transparent 1px),
@@ -596,7 +665,45 @@
 }
 
 /* ===========================================================================
-   10 · APPLICATION CHROME
+   10 · EXPORT PARITY
+   ---------------------------------------------------------------------------
+   Two things the editor does for itself and the exporter does not. Both are
+   scoped to `.typora-export`, so the editor is untouched — that matters,
+   because the editor keeps only the visible blocks on the page and re-lays
+   them out as you scroll, which is why theme CSS is told not to move blocks
+   around. In an exported file there is no such machinery: the page is static,
+   and these two gaps are visible defects rather than matters of taste.
+
+   Both were measured on 2.0.0-beta5 (build `c8cbe0d4`), on a probe document
+   exported through `typora export`; the export ships no rule for either.
+   =========================================================================== */
+
+/* A table of contents in the export is a run of inline `<span role="listitem">`
+   elements, so every entry lands on the same line — "Section oneSection two".
+   The editor's own sheet makes each item a block; the export's does not. */
+.typora-export .md-toc-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.typora-export .md-toc-item {
+  display: block;
+  margin-inline-start: calc(var(--md-toc-depth, 0) * 1.2em);
+}
+
+/* A raw HTML block exports twice: the rendered preview, and the escaped source
+   in `<code class="md-html-block-inner">` underneath it. The editor's sheet has
+   `.md-html-block-inner { display: none }`; the export ships no such rule, so
+   every callout written the Obsidian way prints its own markup below the card.
+   To *show* markup in a document, use a fenced code block — that is what a
+   fence is for, and it is unaffected by this rule. */
+.typora-export .md-html-block-inner {
+  display: none;
+}
+
+/* ===========================================================================
+   11 · APPLICATION CHROME
    ---------------------------------------------------------------------------
    Typora 2's workbench (sidebar, title bar, menus, command palette, settings)
    is not part of the theme contract: [chrome] can recolour it but cannot name

@@ -47,7 +47,7 @@ the format's own vocabulary, with the rest kept as decoration.
 
 ## Install
 
-**The short path:** download [`primary-0.1.1.typora-theme`](https://github.com/tangolee/primary-typoraV2-theme/releases/latest)
+**The short path:** download [`primary-0.1.2.typora-theme`](https://github.com/tangolee/primary-typoraV2-theme/releases/latest)
 from the releases page and open it — Typora asks before installing it into the Themes folder and then offers to apply
 it. The zip is the whole `primary/` folder, fonts included.
 
@@ -137,15 +137,26 @@ Primary's own typography.
   names — and that page is then rendered with headless Chrome. A window capture cannot do this job: it takes
   whatever is in front of the window, the taskbar, and whatever scroll position the document was left at.
 
-  Two things worth knowing if you export to HTML yourself, both found this way:
+## Typora 2 versions this is checked against
 
-  - **The export's `<main>` carries no `ty-document` class.** `theme.css` scopes every one of its rules to
-    `.ty-document`, so in a plain HTML export **the theme's decoration is dead**: callout cards, pill tags, key caps
-    and the paper texture all fall back to Typora's defaults. The exported page still carries every token, so this is
-    a missing ancestor class, not a missing theme.
-  - **The export does not hide `.md-html-block-inner`.** The editor's stylesheet has
-    `.md-html-block-inner { display: none }`; the export ships no such rule, so every raw HTML block prints its
-    escaped source underneath the rendered result.
+| Typora 2 | What changed for a theme | Theme |
+| --- | --- | --- |
+| `2.0.0-beta4+3ea25aa3` | first version this port targeted | 0.1.0 – 0.1.1 |
+| `2.0.0-beta5+c8cbe0d4` | theme format unchanged (`theme-1.json`, same seven built-in themes); export-side behaviour re-checked, see below | 0.1.2 |
+
+Three things about the exporter are worth knowing, because a theme that ignores them looks broken in an exported
+file and fine in the editor:
+
+- **The export's `<main>` carries no `ty-document` class.** It writes `<body class="typora-export">` and
+  `<main class="typora-export-content">` with the blocks straight inside. `theme.css` therefore scopes every
+  document rule to `:is(.ty-document, .typora-export)` — scope it to `.ty-document` alone and the decoration is dead
+  in HTML and PDF: no callout cards, no pills, no key caps, no paper texture.
+- **The exporter strips every `data-*` attribute**, while the editor's sanitiser keeps `data-callout`. That is why a
+  raw-HTML callout must name its type as a class as well (`class="callout callout-info"`) or it exports grey.
+- **Two blocks are laid out by the editor's own sheet only**: the table of contents (each entry a block, not a run
+  of inline spans) and raw HTML blocks, whose escaped source sits under the rendered result because the export ships
+  no `.md-html-block-inner { display: none }`. `theme.css` supplies both, scoped to `.typora-export`, so a document
+  exported from Primary reads like the editor.
 
 ## Repository layout
 
