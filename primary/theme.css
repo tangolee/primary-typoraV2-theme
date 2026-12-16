@@ -251,6 +251,15 @@
   overflow: hidden;
   background-color: var(--theme-callout-body);
   box-shadow: var(--theme-callout-outline), var(--theme-callout-shadow);
+  /* The host sheet pads the card `13px 20px 15px` around a title row that
+     carries its own top padding and nothing below it. That makes both rows
+     hug the seam between them: the title sits low in its band (13px above,
+     0 below) and the text sits high in the cream field (0 above, 15px below).
+     The card now owns the rhythm instead: no top padding (the title band
+     starts at the rounded edge), and equal top and bottom room around the
+     body. The bottom value is repeated as the first body block's top margin
+     below, so it is written once here and once there. */
+  padding: 0 20px 0.72rem;
 }
 
 :is(.ty-document, .typora-export) .md-alert-note,
@@ -275,19 +284,20 @@
    tint below it never applied. `.md-alert-title` is the real hook, and
    `.md-alert-title ~ *` is the body.
 
-   Both rows bleed past the card's own padding. The host sheet gives
-   `.md-alert` `padding: 13px 20px 15px`, so a tint painted on a child only
-   covers the content box and leaves a 20px frame of the card's own colour on
-   each side — which reads as a misaligned box rather than as a card with a
-   tinted body. The negative margins cancel the padding exactly; the padding
-   itself stays, so the *text* does not move. */
+   The band runs from rounded corner to rounded corner: 20px of negative
+   margin on each side cancels the card's 20px inline padding, and the same
+   20px comes back as the band's own padding so the text stays put.
+
+   Vertically it is padded evenly — 0.56rem above the title's line box and
+   0.56rem below it — so the title is centred in its own band. (The card has
+   no top padding, so the band's top edge is the top of the card.) */
 :is(.ty-document, .typora-export) .md-alert > .md-alert-title {
   font-weight: 650;
   color: var(--theme-heading);
   background-color: var(--alert-band, transparent);
   box-shadow: var(--theme-callout-title-shadow);
-  margin: -13px -20px 0;
-  padding: 13px 20px 0;
+  margin: 0 -20px;
+  padding: 0.56rem 20px;
 }
 
 :is(.ty-document, .typora-export) .md-alert .md-alert-text {
@@ -302,17 +312,24 @@
   fill: var(--alert-hue, currentColor);
 }
 
-/* The block right under the title must not carry the paragraph spacing.
+/* The first block under the title: equal room above and below.
 
-   `paragraph-spacing` is a *margin*, and the alert's own padding is already
-   the gap between the two halves. Left alone, the body's 0.85rem top margin
-   opens a band that belongs to neither row: the title's tint stops at the
-   title's box, the body text starts a margin further down, and the gap between
-   them is an unpainted strip that reads as a card painted half way.
+   `paragraph-spacing` (0.85rem) is a bottom margin, so left alone the body
+   would open with no gap under the band and end 15px above the card's bottom
+   edge. The block right under the title instead gets exactly the card's bottom
+   padding as its top margin — 0.72rem — so the cream field has the same
+   breathing room above the body as below it. Paragraphs after the first keep
+   the normal paragraph spacing.
 
-   The rule names both shapes on purpose: `.md-p` directly, and the virtual run
-   the editor wraps it in, whose own margin is what has to go. */
-:is(.ty-document, .typora-export) .md-alert > .md-alert-title + *,
+   The rule names both shapes on purpose. In an export the next sibling is the
+   `.md-p` itself, so it carries the gap. In the editor the next sibling is the
+   `.ty-virtual-run` wrapper, so the wrapper carries the gap and the first block
+   inside it is reset to zero — giving 0.72rem to both would stack two gaps in
+   the editor while the export only ever has one. */
+:is(.ty-document, .typora-export) .md-alert > .md-alert-title + * {
+  margin-top: 0.72rem;
+}
+
 :is(.ty-document, .typora-export) .md-alert > .md-alert-title + .ty-virtual-run > .md-block:first-child {
   margin-top: 0;
 }
@@ -381,7 +398,8 @@
 
 :is(.ty-document, .typora-export) .callout-content {
   background-color: var(--theme-callout-body);
-  padding: 0.7rem 1.15rem 0.95rem;
+  /* even top and bottom, like the title row above it */
+  padding: 0.68rem 1.15rem;
 }
 
 /* Same reason as the alert body above: the container already pads itself, so
