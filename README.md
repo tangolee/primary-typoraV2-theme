@@ -47,7 +47,7 @@ the format's own vocabulary, with the rest kept as decoration.
 
 ## Install
 
-**The short path:** download [`primary-0.1.4.typora-theme`](https://github.com/tangolee/primary-typoraV2-theme/releases/latest)
+**The short path:** download [`primary-0.1.5.typora-theme`](https://github.com/tangolee/primary-typoraV2-theme/releases/latest)
 from the releases page and open it — Typora asks before installing it into the Themes folder and then offers to apply
 it. The zip is the whole `primary/` folder, fonts included.
 
@@ -142,7 +142,7 @@ Primary's own typography.
 | Typora 2 | What changed for a theme | Theme |
 | --- | --- | --- |
 | `2.0.0-beta4+3ea25aa3` | first version this port targeted | 0.1.0 – 0.1.1 |
-| `2.0.0-beta5+c8cbe0d4` | theme format unchanged (`theme-1.json`, same seven built-in themes); export-side behaviour re-checked, see below | 0.1.2 – 0.1.4 |
+| `2.0.0-beta5+c8cbe0d4` | theme format unchanged (`theme-1.json`, same seven built-in themes); export-side behaviour re-checked, see below | 0.1.2 – 0.1.5 |
 
 Three things about the exporter are worth knowing, because a theme that ignores them looks broken in an exported
 file and fine in the editor:

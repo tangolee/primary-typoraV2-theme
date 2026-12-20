@@ -46,7 +46,7 @@ Typora 2 完全不读 Typora 1 的 `.css` 主题（官方说法：拷进 Themes 
 ## 安装
 
 **最快的方式：** 从 [releases 页面](https://github.com/tangolee/primary-typoraV2-theme/releases/latest) 下载
-`primary-0.1.4.typora-theme` 后直接打开——Typora 会先询问再装进 Themes 目录，然后问你要不要启用。
+`primary-0.1.5.typora-theme` 后直接打开——Typora 会先询问再装进 Themes 目录，然后问你要不要启用。
 这个包就是整个 `primary/` 文件夹，字体也在里面。
 
 **从仓库获取：**
@@ -130,7 +130,7 @@ Primary 的可选点阵／格线纸做成了一个 **变体**：设置 ▸ 视�
 | Typora 2 | 对主题有影响的变化 | 对应主题版本 |
 | --- | --- | --- |
 | `2.0.0-beta4+3ea25aa3` | 本移植最初对齐的版本 | 0.1.0 – 0.1.1 |
-| `2.0.0-beta5+c8cbe0d4` | 主题格式没变（仍是 `theme-1.json`，仍是那 7 个内建主题）；导出侧行为重新实测，见下 | 0.1.2 – 0.1.4 |
+| `2.0.0-beta5+c8cbe0d4` | 主题格式没变（仍是 `theme-1.json`，仍是那 7 个内建主题）；导出侧行为重新实测，见下 | 0.1.2 – 0.1.5 |
 
 导出器有三处必须知道，否则主题在编辑器里好看、导出成 HTML/PDF 就散架：
 

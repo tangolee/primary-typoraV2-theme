@@ -608,24 +608,36 @@
    The checkbox itself takes the accent; a finished row reads as struck-out
    text in the muted ink. Selector per Typora 2's own list of stable classes.
 
-   The row also has to stay on one line, and that is not free: Typora 2 lays a
-   task row out in its *editor* stylesheet, which an exported page does not
-   carry. Without it `li` is `display: list-item`, the checkbox is an
-   inline-block and the label is a block-level `<p>`, so the label drops to the
-   next line and the box floats above it. Stating the row layout here is what
-   makes exported HTML and PDF match the editor.
+   A task's own checkbox and label have to stay on one line, and that is not
+   free: Typora 2 lays a task row out in its *editor* stylesheet, which an
+   exported page does not carry. Without it `li` is `display: list-item`, the
+   checkbox is an inline-block and the label is a block-level `<p>`, so the
+   label drops to the next line and the box floats above it. Stating the row
+   layout here is what makes exported HTML and PDF match the editor.
+
+   A task that owns further blocks is still a flex row for its own checkbox and
+   first label, but every following sibling — a nested list, another paragraph,
+   a quote, a code fence, a table — must take a full line below them. Left in
+   the flex flow those blocks share the label's line, squeezing it
+   (`flex-basis: 0%`, `min-width: 0`) and each other into narrow columns.
    =========================================================================== */
 
 :is(.ty-document, .typora-export) .md-task-list-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5em;
+  column-gap: 0.5em;
   list-style: none;
 }
 
-:is(.ty-document, .typora-export) .md-task-list-item > .md-p {
+:is(.ty-document, .typora-export) .md-task-list-item > .md-p:first-of-type {
   margin: 0;
   flex: 1;
+  min-width: 0;
+}
+
+:is(.ty-document, .typora-export) .md-task-list-item > .md-p:first-of-type ~ * {
+  flex: 0 1 100%;
   min-width: 0;
 }
 
